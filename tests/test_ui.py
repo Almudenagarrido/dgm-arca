@@ -5,14 +5,26 @@ from agent.ui import render
 RESPONSE = {
     "final_answer": "Prohibido (Art. 5.1.f).",
     "steps": [
-        {"thought": "Clasifico primero.", "action": {"name": "classify_risk",
-         "arguments": {"emotion_recognition": True}}, "observation": '{"label": "prohibido"}'},
-        {"thought": "Me equivoco.", "action": {"name": "nope", "arguments": {}},
-         "observation": "Error: unknown tool 'nope'"},
-        {"thought": "Respondo.", "action": {"name": "final_answer",
-         "arguments": {"answer": "Prohibido (Art. 5.1.f)."}}, "observation": None},
+        {
+            "thought": "Clasifico primero.",
+            "action": {"name": "classify_risk", "arguments": {"emotion_recognition": True}},
+            "observation": '{"label": "prohibido"}',
+        },
+        {
+            "thought": "Me equivoco.",
+            "action": {"name": "nope", "arguments": {}},
+            "observation": "Error: unknown tool 'nope'",
+        },
+        {
+            "thought": "Respondo.",
+            "action": {"name": "final_answer", "arguments": {"answer": "Prohibido (Art. 5.1.f)."}},
+            "observation": None,
+        },
     ],
-    "n_steps": 3, "succeeded": True, "model": "fake", "tokens_used": 120,
+    "n_steps": 3,
+    "succeeded": True,
+    "model": "fake",
+    "tokens_used": 120,
     "stop_reason": "final_answer",
 }
 

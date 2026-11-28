@@ -33,7 +33,8 @@ EXAMPLES = [
     "sus obligaciones.",
     "Una empresa descarga de forma masiva fotos de caras de redes sociales para crear una base de "
     "datos de reconocimiento facial. Clasifica el sistema y cita el artículo que se aplica.",
-    "Busca en la base de conocimiento desde qué fecha se aplica el reglamento con carácter general.",
+    "Busca en la base de conocimiento desde qué fecha se aplica el reglamento con carácter "
+    "general.",
 ]
 
 
@@ -96,7 +97,9 @@ def main() -> None:
         with gr.Row():
             task = gr.Textbox(label="Tarea", lines=4, scale=4)
             with gr.Column(scale=1):
-                brain = gr.Dropdown(["remote", "thinking", "rlm", "base"], value="remote", label="Cerebro")
+                brain = gr.Dropdown(
+                    ["remote", "thinking", "rlm", "base"], value="remote", label="Cerebro"
+                )
                 max_steps = gr.Slider(1, 20, value=10, step=1, label="Pasos máximos")
                 session = gr.Textbox(label="Sesión (opcional, multi-turno)")
         run = gr.Button("Ejecutar", variant="primary")

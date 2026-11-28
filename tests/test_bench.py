@@ -66,10 +66,26 @@ def test_number_check_reads_thousands_and_decimals():
 
 def test_summary_and_wilson_interval():
     rows = [
-        {"id": "classify-fine-01", "brain": "base", "success": True, "required_tools_used": True,
-         "steps": 3, "tokens": 100, "seconds": 2.0, "stop_reason": "final_answer"},
-        {"id": "kb-calc-01", "brain": "base", "success": False, "required_tools_used": False,
-         "steps": 10, "tokens": 300, "seconds": 4.0, "stop_reason": "max_steps"},
+        {
+            "id": "classify-fine-01",
+            "brain": "base",
+            "success": True,
+            "required_tools_used": True,
+            "steps": 3,
+            "tokens": 100,
+            "seconds": 2.0,
+            "stop_reason": "final_answer",
+        },
+        {
+            "id": "kb-calc-01",
+            "brain": "base",
+            "success": False,
+            "required_tools_used": False,
+            "steps": 10,
+            "tokens": 300,
+            "seconds": 4.0,
+            "stop_reason": "max_steps",
+        },
     ]
     s = summarise(rows)["base"]
     assert s["success_rate"] == 50.0 and s["mean_steps"] == 6.5

@@ -16,17 +16,35 @@ import httpx
 
 CALLS = [
     ("GET", "/health", None),
-    ("POST", "/reasoning", {
-        "question": "Un sistema de IA analiza los currículums y descarta candidatos "
-        "automáticamente. Clasifícalo según el AI Act.",
-        "expected_answer": "alto_riesgo",
-    }),
-    ("POST", "/tools", {"query": "¿Cuál es la multa máxima por una práctica prohibida para una "
-                        "empresa que factura 2.000 millones de euros?"}),
+    (
+        "POST",
+        "/reasoning",
+        {
+            "question": "Un sistema de IA analiza los currículums y descarta candidatos "
+            "automáticamente. Clasifícalo según el AI Act.",
+            "expected_answer": "alto_riesgo",
+        },
+    ),
+    (
+        "POST",
+        "/tools",
+        {
+            "query": "¿Cuál es la multa máxima por una práctica prohibida para una "
+            "empresa que factura 2.000 millones de euros?"
+        },
+    ),
     ("POST", "/rag", {"question": "¿Está prohibido detectar las emociones de los empleados?"}),
-    ("POST", "/agent", {"task": "Un banco que factura 3.000 millones usa un modelo de solvencia "
-                        "para hipotecas. Clasifícalo y calcula la multa máxima si incumple sus "
-                        "obligaciones.", "brain": "remote", "max_steps": 8}),
+    (
+        "POST",
+        "/agent",
+        {
+            "task": "Un banco que factura 3.000 millones usa un modelo de solvencia "
+            "para hipotecas. Clasifícalo y calcula la multa máxima si incumple sus "
+            "obligaciones.",
+            "brain": "remote",
+            "max_steps": 8,
+        },
+    ),
 ]
 
 

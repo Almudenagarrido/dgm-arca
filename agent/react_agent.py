@@ -45,7 +45,7 @@ from agent.prompts import (
     REACT_TEXT_PROMPT,
     SUMMARY_PROMPT,
 )
-from agent.toolbox import ToolCall, Toolbox, ToolSpec, parse_tool_calls
+from agent.toolbox import Toolbox, ToolCall, ToolSpec, parse_tool_calls
 from api.schemas import AgentAction, AgentResponse, AgentStep
 
 MAX_REPEATED_CALLS = 3
@@ -95,8 +95,10 @@ class ReActAgent:
         from agent.brains import brains_from_env
         from agent.connectors import default_toolbox
 
-        rules = DOMAIN_RULES_WITH_EXAMPLE if os.environ.get("ARCA_AGENT_RULES") == "example" else (
-            DOMAIN_RULES
+        rules = (
+            DOMAIN_RULES_WITH_EXAMPLE
+            if os.environ.get("ARCA_AGENT_RULES") == "example"
+            else (DOMAIN_RULES)
         )
         return cls(
             brains=brains_from_env(),
@@ -224,8 +226,9 @@ class ReActAgent:
                     "Error: your reasoning was cut off at the token limit before any action. "
                     "Think more briefly, then call one tool."
                 )
-                state.steps.append(AgentStep(thought=raw.replace("<think>", "").strip(),
-                                             observation=observation))
+                state.steps.append(
+                    AgentStep(thought=raw.replace("<think>", "").strip(), observation=observation)
+                )
                 memory.add("assistant", "(reasoning cut off)")
                 memory.add("tool", observation, name="error")
                 continue
@@ -242,18 +245,26 @@ class ReActAgent:
                 if not calls and text and not ACTION_IN_PROSE.search(text):
                     state.steps.append(AgentStep(thought=thought or "(answered directly)"))
                     return finish(text, step + 1, "plain_answer")
-                error = calls[0].error if calls else (
-                    "your reply had no <tool_call> block. Write the action as a <tool_call> "
-                    "block with the JSON of the call, or call final_answer"
+                error = (
+                    calls[0].error
+                    if calls
+                    else (
+                        "your reply had no <tool_call> block. Write the action as a <tool_call> "
+                        "block with the JSON of the call, or call final_answer"
+                    )
                 )
                 observation = (
                     f"Error: {error}. Write the call as <tool_call>"
                     '{"name": ..., "arguments": {...}}</tool_call>.'
                 )
                 action = (
-                    AgentAction(name=INVALID_CALL, arguments={"raw": calls[0].raw}) if calls else None
+                    AgentAction(name=INVALID_CALL, arguments={"raw": calls[0].raw})
+                    if calls
+                    else None
                 )
-                state.steps.append(AgentStep(thought=thought, action=action, observation=observation))
+                state.steps.append(
+                    AgentStep(thought=thought, action=action, observation=observation)
+                )
                 memory.add("assistant", visible or "(empty)")
                 memory.add("tool", observation, name="error")
                 memory.compress(lambda old: self._summarize(b, old))

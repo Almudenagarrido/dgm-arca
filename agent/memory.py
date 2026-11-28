@@ -85,7 +85,11 @@ class ConversationMemory:
         limit = self.max_old_observation_chars
         for message in old:
             content = message["content"]
-            if message["role"] == "tool" and len(content) > limit and TRUNCATION_MARK not in content:
+            if (
+                message["role"] == "tool"
+                and len(content) > limit
+                and TRUNCATION_MARK not in content
+            ):
                 message["content"] = content[:limit] + TRUNCATION_MARK
                 changed = True
         return changed

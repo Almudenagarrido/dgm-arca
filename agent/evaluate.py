@@ -52,7 +52,9 @@ def check_answer(task: dict, final_answer: str) -> bool:
 
 
 def load_tasks(path: str | Path = BENCH) -> list[dict]:
-    return [json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines() if line]
+    return [
+        json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines() if line
+    ]
 
 
 # ---------------------------------------------------------------------------- summary
@@ -139,11 +141,15 @@ def main() -> None:
                 continue
             row = run_task(agent, task, brain, args.max_steps)
             rows.append(row)
-            print(f"{brain:<9} {task['id']:<20} {'OK ' if row['success'] else 'NO '} "
-                  f"{row['steps']} steps  {row['stop_reason']}", flush=True)
+            print(
+                f"{brain:<9} {task['id']:<20} {'OK ' if row['success'] else 'NO '} "
+                f"{row['steps']} steps  {row['stop_reason']}",
+                flush=True,
+            )
             out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_text(json.dumps({"summary": summarise(rows), "rows": rows}, indent=2,
-                                      ensure_ascii=False))
+            out.write_text(
+                json.dumps({"summary": summarise(rows), "rows": rows}, indent=2, ensure_ascii=False)
+            )
     print(json.dumps(summarise(rows), indent=2, ensure_ascii=False))
 
 

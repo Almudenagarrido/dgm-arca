@@ -25,7 +25,8 @@ class FakeBrain:
 
 
 def call(name, **arguments):
-    return f"Thought: I need {name}.\n<tool_call>{json.dumps({'name': name, 'arguments': arguments})}</tool_call>"
+    body = json.dumps({"name": name, "arguments": arguments})
+    return f"Thought: I need {name}.\n<tool_call>{body}</tool_call>"
 
 
 def answer(text):
@@ -39,13 +40,23 @@ def spec(name, fn, properties=None, required=(), **kw):
 
 def toolbox():
     return Toolbox().add(
-        spec("classify_risk", lambda **flags: {"label": "prohibido", "article": "Art. 5.1.f"},
-             {"emotion_recognition": {"type": "boolean"}}),
-        spec("compute_max_fine", lambda infringement, annual_turnover_eur: "56.000.000 EUR",
-             {"infringement": {"type": "string"}, "annual_turnover_eur": {"type": "number"}},
-             required=["infringement", "annual_turnover_eur"]),
-        spec("write_assessment_report", lambda **kw: "reports/x.pdf", {"label": {"type": "string"}},
-             requires_confirmation=True),
+        spec(
+            "classify_risk",
+            lambda **flags: {"label": "prohibido", "article": "Art. 5.1.f"},
+            {"emotion_recognition": {"type": "boolean"}},
+        ),
+        spec(
+            "compute_max_fine",
+            lambda infringement, annual_turnover_eur: "56.000.000 EUR",
+            {"infringement": {"type": "string"}, "annual_turnover_eur": {"type": "number"}},
+            required=["infringement", "annual_turnover_eur"],
+        ),
+        spec(
+            "write_assessment_report",
+            lambda **kw: "reports/x.pdf",
+            {"label": {"type": "string"}},
+            requires_confirmation=True,
+        ),
         spec("slow_tool", lambda: time.sleep(2), timeout=0.2),
         spec("broken_tool", lambda: 1 / 0),
     )
@@ -57,11 +68,13 @@ def agent(outputs, **kw):
 
 
 def test_chains_two_tools_and_stops_at_final_answer():
-    a, _ = agent([
-        call("classify_risk", emotion_recognition=True),
-        call("compute_max_fine", infringement="prohibited_practice", annual_turnover_eur=8e8),
-        answer("Prohibido (Art. 5.1.f). Multa máxima: 56.000.000 EUR."),
-    ])
+    a, _ = agent(
+        [
+            call("classify_risk", emotion_recognition=True),
+            call("compute_max_fine", infringement="prohibited_practice", annual_turnover_eur=8e8),
+            answer("Prohibido (Art. 5.1.f). Multa máxima: 56.000.000 EUR."),
+        ]
+    )
     r = a.run("clasifica y calcula la multa", brain="base")
     assert r.succeeded and r.stop_reason == "final_answer" and r.n_steps == 3
     assert [s.action.name for s in r.steps] == ["classify_risk", "compute_max_fine", "final_answer"]
@@ -70,18 +83,22 @@ def test_chains_two_tools_and_stops_at_final_answer():
 
 
 def test_errors_become_observations_and_the_agent_recovers():
-    a, _ = agent([
-        call("unknown_tool"),
-        "<tool_call>{not json}</tool_call>",
-        call("compute_max_fine", infringement="prohibited_practice"),  # missing argument
-        call("broken_tool"),
-        answer("done"),
-    ])
+    a, _ = agent(
+        [
+            call("unknown_tool"),
+            "<tool_call>{not json}</tool_call>",
+            call("compute_max_fine", infringement="prohibited_practice"),  # missing argument
+            call("broken_tool"),
+            answer("done"),
+        ]
+    )
     r = a.run("task", brain="base")
     observations = [s.observation for s in r.steps[:4]]
     assert all(o.startswith("Error:") for o in observations)
     assert "unknown tool" in observations[0] and "not valid" in observations[1]
-    assert "missing required arguments" in observations[2] and "ZeroDivisionError" in observations[3]
+    assert (
+        "missing required arguments" in observations[2] and "ZeroDivisionError" in observations[3]
+    )
     assert r.steps[1].action.name == "invalid_tool_call"  # the trace keeps what was written
     assert r.succeeded and r.final_answer == "done"
 
@@ -174,7 +191,9 @@ def test_parser_reads_string_arguments_and_rejects_calls_without_name():
 
 
 def test_call_with_trailing_junk_is_still_read():
-    calls = parse_tool_calls('<tool_call>{"name": "calculator", "arguments": {"x": 1}}}</tool_call>')
+    calls = parse_tool_calls(
+        '<tool_call>{"name": "calculator", "arguments": {"x": 1}}}</tool_call>'
+    )
     assert calls[0].error is None and calls[0].name == "calculator"
 
 
@@ -186,7 +205,9 @@ def test_remote_brain_turns_server_tool_calls_into_text():
 
         def generate(self, messages, tools, thinking):
             assert tools and not thinking
-            return '<tool_call>\n{"name": "final_answer", "arguments": {"answer": "ok"}}\n</tool_call>'
+            return (
+                '<tool_call>\n{"name": "final_answer", "arguments": {"answer": "ok"}}\n</tool_call>'
+            )
 
     brain = RemoteBrain(model=FakeRemote())
     a = ReActAgent({"remote": brain}, toolbox())
