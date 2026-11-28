@@ -112,7 +112,7 @@ en un archivo de 76 MB con el adaptador final de GRPO (`final_rlm_lora`) y el de
 
 ```bash
 curl -L -o /tmp/rlm-weights.tar.gz \
-  https://github.com/Almudenagarrido/dgm-arca/releases/download/rlm-weights/arca-v1-rlm-weights.tar.gz
+  https://github.com/Almudenagarrido/dgm-arca/releases/download/rlm-weights/rlm-weights.tar.gz
 mkdir -p rlm/weights && tar -xzf /tmp/rlm-weights.tar.gz -C rlm/weights
 ```
 
