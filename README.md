@@ -8,15 +8,7 @@ Le describes un sistema de IA en lenguaje natural («un banco usa un modelo que 
 solvencia de quienes piden un préstamo») y te dice si es prohibido, de alto riesgo, de
 riesgo limitado o de riesgo mínimo, con el artículo o el punto del anexo que lo justifica.
 
-```
-                  motor de reglas (rlm/aiact_rules.py): la ley escrita en código
-                                          │
- Fase 1 · /reasoning   Qwen3-0.6B + LoRA (SFT + GRPO) razona y clasifica      ── en nuestra GPU
- Fase 2 · /tools       el modelo elige herramientas; el código las ejecuta     ── modelo en el servidor central
- Fase 3 · /rag         búsqueda híbrida + reranker; responde citando o «No lo sé»
-                                          │
- Fase 4 · /agent       bucle ReAct: las herramientas de la fase 2 + el buscador de la fase 3
-```
+![Arquitectura de ARCA](docs/arquitectura.svg)
 
 | Fase | Endpoint | Resultado principal |
 |---|---|---|

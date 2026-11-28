@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="870" viewBox="0 0 1200 870">
+<defs>
+ <marker id="a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 Z" fill="#526477"/></marker>
+ <marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#8a7240"/></marker>
+ <style>
+  text{font-family:Arial,Helvetica,sans-serif;fill:#253447}
+  .m{font-family:'DejaVu Sans Mono',Consolas,monospace}
+  .h{font-size:19px;font-weight:bold} .b{font-size:16px} .s{font-size:14px} .t{font-size:13px;fill:#4a5a6b}
+  .ln{stroke:#526477;stroke-width:2;fill:none;marker-end:url(#a)}
+  .dl{stroke:#8a7240;stroke-width:1.6;fill:none;stroke-dasharray:6 4;marker-end:url(#b)}
+ </style>
+</defs>
+<rect width="1200" height="870" fill="#fff"/>
+<text x="600" y="40" text-anchor="middle" font-size="27" font-weight="bold">Arquitectura de ARCA</text>
+
+<rect x="490" y="60" width="220" height="38" rx="9" fill="#f3f6f9" stroke="#9eacba" stroke-width="1.5"/>
+<text x="600" y="85" text-anchor="middle" class="h">Usuario</text>
+<path d="M600 98 V118" class="ln"/>
+<rect x="360" y="120" width="480" height="40" rx="10" fill="#e9eef4" stroke="#71859a" stroke-width="1.8"/>
+<text x="600" y="146" text-anchor="middle" class="h">API (FastAPI) · un endpoint por fase</text>
+<path d="M600 160 V172 H200 V188" class="ln"/><path d="M600 172 V188" class="ln"/><path d="M600 172 H1000 V188" class="ln"/>
+
+<!-- Fase 1 -->
+<rect x="30" y="190" width="340" height="190" rx="12" fill="#eaf2fb" stroke="#86a8cc" stroke-width="1.8"/>
+<text x="50" y="218" class="h">Fase 1 · Razonamiento</text>
+<text x="50" y="243" class="m b">/reasoning</text>
+<text x="50" y="275" class="b">Qwen3-0.6B + adaptador LoRA</text>
+<text x="50" y="298" class="b">entrenado con SFT y GRPO</text>
+<rect x="50" y="330" width="300" height="32" rx="7" fill="#d5e5f6" stroke="#86a8cc"/>
+<text x="200" y="351" text-anchor="middle" class="s">Modelo: GPU local</text>
+
+<!-- Fase 2 -->
+<rect x="400" y="190" width="400" height="190" rx="12" fill="#eaf2fb" stroke="#86a8cc" stroke-width="1.8"/>
+<text x="420" y="218" class="h">Fase 2 · Herramientas</text>
+<text x="420" y="243" class="m b">/tools</text>
+<text x="420" y="270" class="b">El modelo elige la herramienta y sus</text>
+<text x="420" y="290" class="b">argumentos; el sistema la ejecuta</text>
+<text x="420" y="314" class="m s">classify_risk (motor de reglas)</text>
+<text x="420" y="333" class="m s">lookup_ai_act · compute_max_fine</text>
+<text x="420" y="352" class="m s">calculator · write_assessment_report</text>
+<rect x="640" y="200" width="150" height="26" rx="6" fill="#f7f2e8" stroke="#c6ad7c"/>
+<text x="715" y="218" text-anchor="middle" class="t">Modelo: servidor</text>
+
+<!-- Fase 3 -->
+<rect x="830" y="190" width="340" height="190" rx="12" fill="#eaf2fb" stroke="#86a8cc" stroke-width="1.8"/>
+<text x="850" y="218" class="h">Fase 3 · Conocimiento (RAG)</text>
+<text x="850" y="243" class="m b">/rag</text>
+<text x="850" y="270" class="b">Búsqueda híbrida → reranker →</text>
+<text x="850" y="290" class="b">umbral «No lo sé» → respuesta citada</text>
+<rect x="850" y="306" width="300" height="28" rx="6" fill="#d5e5f6" stroke="#86a8cc"/>
+<text x="1000" y="325" text-anchor="middle" class="t">Búsqueda y reranker: GPU local</text>
+<rect x="850" y="342" width="300" height="28" rx="6" fill="#f7f2e8" stroke="#c6ad7c"/>
+<text x="1000" y="361" text-anchor="middle" class="t">Generación de la respuesta: servidor</text>
+
+<!-- Corpus -->
+<path d="M1060 380 V402" class="ln"/>
+<path d="M940 416 C940 402 1180 402 1180 416 L1180 472 C1180 486 940 486 940 472 Z" fill="#f3f6f9" stroke="#91a2b3" stroke-width="1.6"/>
+<ellipse cx="1060" cy="416" rx="120" ry="14" fill="#f3f6f9" stroke="#91a2b3" stroke-width="1.6"/>
+<text x="1060" y="446" text-anchor="middle" class="h">Corpus oficial</text>
+<text x="1060" y="468" text-anchor="middle" class="t">149 documentos: AI Act y directrices</text>
+
+<!-- Fase 4 -->
+<rect x="30" y="520" width="770" height="180" rx="12" fill="#edf6f1" stroke="#91b9a7" stroke-width="1.8"/>
+<text x="50" y="548" class="h">Fase 4 · Agente</text>
+<text x="50" y="572" class="m b">/agent</text>
+<text x="50" y="684" class="b">Bucle ReAct: piensa → llama a una herramienta → observa → … → final_answer</text>
+<text x="430" y="572" class="t">Cerebros intercambiables (uno por petición):</text>
+<rect x="50" y="586" width="165" height="72" rx="8" fill="#d9ebe2" stroke="#91b9a7"/>
+<text x="132" y="611" text-anchor="middle" class="m b">base</text><text x="132" y="632" text-anchor="middle" class="s">Qwen3-0.6B</text><text x="132" y="650" text-anchor="middle" class="t">GPU local</text>
+<rect x="230" y="586" width="165" height="72" rx="8" fill="#d9ebe2" stroke="#91b9a7"/>
+<text x="312" y="611" text-anchor="middle" class="m b">rlm</text><text x="312" y="632" text-anchor="middle" class="s">0.6B + adaptador F1</text><text x="312" y="650" text-anchor="middle" class="t">GPU local</text>
+<rect x="410" y="586" width="165" height="72" rx="8" fill="#d9ebe2" stroke="#91b9a7"/>
+<text x="492" y="611" text-anchor="middle" class="m b">thinking</text><text x="492" y="632" text-anchor="middle" class="s">Qwen3-1.7B</text><text x="492" y="650" text-anchor="middle" class="t">GPU local</text>
+<rect x="590" y="586" width="190" height="72" rx="8" fill="#f7f2e8" stroke="#c6ad7c"/>
+<text x="685" y="611" text-anchor="middle" class="m b">remote</text><text x="685" y="632" text-anchor="middle" class="s">27B · por defecto</text><text x="685" y="650" text-anchor="middle" class="t">servidor central</text>
+
+<!-- Conexiones de la Fase 4 -->
+<path d="M600 380 V518" class="ln"/>
+<text x="610" y="455" class="t">usa las 5 herramientas</text>
+<path d="M845 380 V560 H802" class="ln"/>
+<text x="855" y="515" class="t">search_knowledge_base</text>
+<text x="855" y="532" class="t">(solo la búsqueda)</text>
+<path d="M312 380 V584" class="dl" stroke="#526477"/>
+<text x="322" y="455" class="t">adaptador de la Fase 1</text>
+
+<!-- Servidor central -->
+<rect x="860" y="580" width="310" height="100" rx="12" fill="#f7f2e8" stroke="#c6ad7c" stroke-width="1.8"/>
+<text x="1015" y="608" text-anchor="middle" class="h">Servidor central</text>
+<text x="1015" y="630" text-anchor="middle" class="b">Qwen3.8-27B (vLLM)</text>
+<text x="1015" y="652" text-anchor="middle" class="t">Fase 2 · generación de la Fase 3</text>
+<text x="1015" y="669" text-anchor="middle" class="t">cerebro remote del agente</text>
+<path d="M780 622 H858" class="dl"/>
+
+<!-- Motor de reglas -->
+<rect x="30" y="730" width="1140" height="70" rx="12" fill="#f3f6f9" stroke="#a8b5c2" stroke-width="1.8"/>
+<text x="600" y="758" text-anchor="middle" class="h">Motor de reglas · <tspan class="m">rlm/aiact_rules.py</tspan> · el AI Act escrito como código</text>
+<text x="600" y="783" text-anchor="middle" class="t">Genera y etiqueta los datos de la Fase 1 y verifica sus respuestas · es la herramienta classify_risk de las Fases 2 y 4</text>
+<path d="M30 765 H16 V285 H28" class="ln"/>
+
+<!-- Leyenda -->
+<rect x="30" y="820" width="20" height="16" rx="3" fill="#d5e5f6" stroke="#86a8cc"/>
+<text x="58" y="833" class="s">Se ejecuta en la GPU local (partición de 16 GB)</text>
+<rect x="460" y="820" width="20" height="16" rx="3" fill="#f7f2e8" stroke="#c6ad7c"/>
+<text x="488" y="833" class="s">Se ejecuta en el servidor central de la universidad</text>
+<line x1="860" y1="828" x2="900" y2="828" stroke="#8a7240" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="908" y="833" class="s">Llamada al servidor / adaptador</text>
+</svg>
