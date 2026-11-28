@@ -8,15 +8,25 @@ Le describes un sistema de IA en lenguaje natural («un banco usa un modelo que 
 solvencia de quienes piden un préstamo») y te dice si es prohibido, de alto riesgo, de
 riesgo limitado o de riesgo mínimo, con el artículo o el punto del anexo que lo justifica.
 
-El repositorio se reinició el 18-nov-2026 a partir del corpus oficial (plan en
-[`docs/CRONOGRAMA.md`](docs/CRONOGRAMA.md)). Estado actual:
+```
+                  motor de reglas (rlm/aiact_rules.py): la ley escrita en código
+                                          │
+ Fase 1 · /reasoning   Qwen3-0.6B + LoRA (SFT + GRPO) razona y clasifica      ── en nuestra GPU
+ Fase 2 · /tools       el modelo elige herramientas; el código las ejecuta     ── modelo en el servidor central
+ Fase 3 · /rag         búsqueda híbrida + reranker; responde citando o «No lo sé»
+                                          │
+ Fase 4 · /agent       bucle ReAct: las herramientas de la fase 2 + el buscador de la fase 3
+```
 
-| Fase | Endpoint | Estado |
+| Fase | Endpoint | Resultado principal |
 |---|---|---|
-| 1 · Razonamiento | `POST /reasoning` | Lista (los pesos se descargan aparte, ver «Pesos») |
-| 2 · Herramientas | `POST /tools` | Lista |
-| 3 · Conocimiento (RAG) | `POST /rag` | Lista |
-| 4 · Agente | `POST /agent` | Lista (cerebro recomendado: `remote`) |
+| 1 · Razonamiento | `POST /reasoning` | Etiqueta correcta: base 26,5 % → SFT 63 % → **GRPO 75,5 %** (fuera de distribución, 83 %) |
+| 2 · Herramientas | `POST /tools` | Respuesta correcta: **89 %** con herramientas, 11 % sin ellas (34 casos) |
+| 3 · Conocimiento | `POST /rag` | **78 %** de respuestas correctas, 100 % de citas válidas, «No lo sé» en el 90 % de las preguntas sin respuesta |
+| 4 · Agente | `POST /agent` | **90 %** de 20 tareas de varias herramientas con el modelo central; 5-30 % con los modelos pequeños |
+
+Cada cifra sale de un informe de [`reports/`](reports/) y su historia está en el cuaderno de
+experimentos, [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md).
 
 ---
 
@@ -217,18 +227,62 @@ a mano en 20 casos (coincide en 18 y peca de blando).
 
 ---
 
+## Fase 4 · Agente (`/agent`)
+
+Junta las tres fases en un bucle ReAct: el modelo piensa, llama a una herramienta, lee el
+resultado y repite hasta dar la respuesta final. Detalle en [`agent/README.md`](agent/README.md).
+
+```
+tarea ─► cerebro ─► <tool_call>{"name": …, "arguments": …}</tool_call> ─► Toolbox ejecuta ─► observación
+            ▲                                                                              │
+            └──────────────── memoria (presupuesto de 9000 tokens, resumen) ◄──────────────┘
+         … hasta final_answer, max_steps o un bucle detectado
+```
+
+- **Herramientas**: las 5 de la fase 2 y `search_knowledge_base`, que usa la búsqueda de la
+  fase 3 (`agent/connectors.py`).
+- **Robustez**: una acción por paso, tiempo máximo por herramienta, todos los errores vuelven
+  al modelo como observación, detección de bucles, y el informe PDF solo si se pide.
+- **Cuatro cerebros**: `base` (Qwen3-0.6B), `rlm` (el mismo + el adaptador de la fase 1),
+  `thinking` (Qwen3-1.7B) y `remote` (Qwen3.8-27B del servicio central, el de por defecto).
+- **Banco de 20 tareas** que encadenan al menos dos herramientas, con comprobación automática.
+
+| Agente y cerebro | Éxito (IC 95 %) | Pasos | Tokens | Segundos |
+|---|---|---|---|---|
+| JSON · `remote` | 90 % (70-97) | 3,2 | 3 896 | 6,8 |
+| Código (smolagents) · `remote` | 90 % (70-97) | 3,25 | 20 140 | 13,1 |
+| JSON · `thinking` | 30 % (15-52) | 3,5 | 4 951 | 91,1 |
+| JSON · `rlm` | 10 % (3-30) | 6,2 | 9 824 | 140,4 |
+| JSON · `base` | 5 % (1-24) | 2,15 | 1 781 | 8,3 |
+
+El bucle es el mismo en todas las filas: lo que cambia el resultado es el cerebro. Los modelos
+pequeños no saben traducir la descripción a los 40 hechos de `classify_risk`, y `rlm`, entrenado
+para clasificar en un turno, se queda en bucles. El agente de código acierta lo mismo que el
+JSON, no ahorra pasos y gasta cinco veces más tokens. Los dos fallos de `remote` confunden
+vigilar un comportamiento con reconocer emociones.
+
+---
+
 ## Levantarlo
 
 Hace falta Python 3.11 o 3.12 y [`uv`](https://docs.astral.sh/uv/), o Docker con
 `nvidia-container-toolkit`.
 
 ```bash
-cp .env.example .env                 # configuración de las fases
-uv sync --extra train --extra rag    # fases 1, 2 y 3
-uv run arca-api                      # API en http://localhost:8000/docs
+cp .env.example .env                                 # configuración de las fases
+uv sync --extra train --extra rag --extra agent      # las cuatro fases
+uv run arca-api                                      # API en http://localhost:8000/docs
 ```
 
 Con Docker: `docker compose up api`. `GET /health` dice qué fases están listas.
+
+- **Pesos de la fase 1**: ver «Pesos», más arriba.
+- **Modelo central**: con `LLM_BACKEND=openai` y `ARCA_TOOLS_BACKEND=openai`, las fases 2 y 3 y
+  el cerebro `remote` generan en el servicio de inferencia de la universidad (`LLM_BASE_URL`,
+  `LLM_API_KEY` en `.env`). Así la API cabe en una GPU de 16 GB.
+- **Antes de una demo**: `uv run python -m api.warmup` hace una llamada a cada endpoint para
+  que los modelos ya estén cargados.
+- **Para que otros la usen**: `ngrok http 8000` da una URL pública de la API.
 
 ```bash
 curl -s -X POST localhost:8000/reasoning -H 'Content-Type: application/json' \
@@ -239,7 +293,12 @@ curl -s -X POST localhost:8000/tools -H 'Content-Type: application/json' \
 
 curl -s -X POST localhost:8000/rag -H 'Content-Type: application/json' \
   -d '{"question": "¿En cuántos días hay que notificar un incidente grave si muere una persona?", "retriever": "hybrid"}'
+
+curl -s -X POST localhost:8000/agent -H 'Content-Type: application/json' \
+  -d '{"task": "Un banco que factura 3.000 millones usa un modelo de solvencia para hipotecas. Clasifícalo y calcula la multa máxima si incumple sus obligaciones."}'
 ```
+
+Para ver la traza del agente paso a paso: `uv run python -m agent.ui`.
 
 ### Regenerar datos y resultados
 
@@ -254,10 +313,12 @@ uv run python -m tool_use.evaluate           # métricas de la fase 2, con y sin
 uv run python -m rag.evaluate                # fase 3: Recall@k y MRR, troceados y λ (GPU)
 uv run python -m rag.calibrate               # umbral del «No lo sé» (GPU)
 uv run python -m rag.evaluate_answers        # respuestas con juez LLM (GPU)
+uv run python -m agent.bench.build_tasks     # banco de 20 tareas de la fase 4
+uv run python -m agent.evaluate              # fase 4: los cuatro cerebros
+uv run python -m agent.code_agent            # fase 4: agente de código, para comparar
 ```
 
-Las opciones de cada script están en su `--help` y en [`rlm/README.md`](rlm/README.md) y
-[`tool_use/README.md`](tool_use/README.md).
+Las opciones de cada script están en su `--help` y en el README de cada carpeta.
 
 ### Comprobaciones
 
@@ -276,8 +337,10 @@ make lint
 | [`tool_use/`](tool_use/README.md) | Fase 2: herramientas, registro, parser, bucle de tool use, banco de 34 casos y evaluación |
 | [`smoke/`](smoke/README.md) | Comprobación del entorno de GPU y GRPO de prueba |
 | [`rag/`](rag/README.md) | Fase 3: corpus oficial, ingesta, troceados, embeddings, retrievers, reranker, conjunto dorado, umbral de «No lo sé», generación con citas y evaluación |
-| [`api/`](api/README.md) | API FastAPI con los cuatro endpoints |
-| [`docs/`](docs/) | Cuaderno de experimentos de las fases 1 a 3 (`EXPERIMENTS.md`), cronograma y extracción del corpus |
+| [`agent/`](agent/README.md) | Fase 4: bucle ReAct, herramientas, cerebros, memoria, banco de 20 tareas, evaluación, agente de código y visor de trazas |
+| [`api/`](api/README.md) | API FastAPI con los cuatro endpoints y el script de calentamiento |
+| [`reports/`](reports/) | Informes de evaluación que respaldan las cifras de este README |
+| [`docs/`](docs/) | Cuaderno de experimentos (`EXPERIMENTS.md`), propuesta aprobada, extracción del corpus y documentos del curso (enunciado, rúbrica, plantillas, guías de la DGX y de GitHub) |
 
 ### El corpus
 
