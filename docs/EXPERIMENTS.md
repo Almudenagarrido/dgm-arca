@@ -1299,3 +1299,17 @@ Con λ = 0,7 en los dos, el MRR del troceado por carpeta mejora en 8 preguntas y
 la diferencia es +0,007, con un intervalo de confianza al 95 % (bootstrap pareado) de
 [−0,018; +0,033]. Con validación cruzada queda por debajo, y su λ cambia según el pliegue.
 **Decisión: se mantiene `recursive-1000+title`.** La opción por carpeta queda disponible.
+### 2026-11-28 · Fase 2 · El modelo de la Fase 1 como modelo de herramientas
+
+**Qué queríamos saber.** Si el Qwen3-0.6B de la Fase 1 podría hacer la Fase 2, o si hacía falta
+un modelo mayor.
+
+**Qué hicimos.** El mismo banco de 34 casos con Qwen3-0.6B (sin adaptador), plantilla nativa y
+sin razonamiento: `uv run python -m tool_use.evaluate --model Qwen/Qwen3-0.6B --out
+reports/phase2_eval_qwen3_0.6b.json`.
+
+**Qué pasó.** Selección 76,5 %, argumentos 35 %, etiqueta 10 %, respuesta correcta 21 %
+(frente a 97 %, 85 %, 80 % y 89 % con Qwen3-4B).
+
+**Qué concluimos.** Elige la herramienta con frecuencia, pero no rellena sus argumentos: el
+0,6B no sirve para esta fase, y por eso se usa Qwen3-4B.
