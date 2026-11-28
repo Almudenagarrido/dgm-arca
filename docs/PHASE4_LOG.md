@@ -105,3 +105,13 @@
   razonar, no para usar herramientas. Las protecciones del bucle funcionaron.
 - base vs rlm: los intervalos se solapan → con 20 tareas no se ve efecto de la Fase 1.
 - Idea para el proyecto final → SFT del modelo pequeño con las trazas buenas de remote.
+
+### Agente JSON frente a agente de código (28 nov)
+- `agent/code_agent.py`: smolagents `CodeAgent` con las mismas 6 herramientas (vía `Toolbox`),
+  las mismas reglas, el mismo cerebro (`remote`) y las mismas 20 tareas.
+- JSON 90 % (IC 70-97), 3,2 pasos, 3 896 tokens, 6,8 s · Código 90 % (70-97), 3,25 pasos,
+  20 140 tokens, 13,1 s.
+- Mismo acierto y mismos 2 fallos (emociones): el fallo es de comprensión, no de formato.
+- CodeAct no se cumple aquí: no ahorra pasos (tareas de 2-3 herramientas, y el modelo prefiere
+  mirar cada resultado antes de seguir). El código cuesta 5× tokens y 2× tiempo por el prompt
+  largo de smolagents. Para este problema, JSON es igual de bueno y mucho más barato.
