@@ -1,16 +1,16 @@
-# Cuaderno de experimentos · Fases 1, 2 y 3
+# Cuaderno de experimentos
 
-Registro, por orden de fecha, de cómo se construyeron las fases 1 (razonamiento), 2
-(herramientas) y 3 (RAG): qué se quería saber, qué se probó, qué salió y qué se decidió. Viene del
-cuaderno de la v1 del proyecto (etiqueta `arca-v1`), con solo las entradas de estas dos fases.
+Registro, por orden de fecha, de cómo se construyeron las cuatro fases de ARCA (razonamiento,
+herramientas, RAG y agente) y de las mejoras del proyecto final: qué se quería saber, qué se
+probó, qué salió y qué se decidió.
 Los resultados finales están resumidos en el [README](../README.md).
 
 Sobre los ficheros que se citan:
 
 - Los datos (`rlm/data/`) y el banco de la fase 2 (`tool_use/bench/`) están en el repositorio,
   incluidos los pilotos de destilación (ver [`rlm/data/README.md`](../rlm/data/README.md)).
-- `reports/` y `logs/` no se versionan en `main`. Los informes JSON de evaluación siguen en la
-  etiqueta `arca-v1` (`git show arca-v1:reports/<fichero>`).
+- Los informes de evaluación que respaldan las cifras están en [`reports/`](../reports/); los
+  `logs/` no se versionan. Los comandos para regenerarlos están en el README.
 - Los adaptadores (`rlm/weights/`) están en el release
   [`rlm-weights`](https://github.com/Almudenagarrido/dgm-arca/releases/tag/rlm-weights).
 
@@ -922,7 +922,7 @@ Ficheros: `rlm/data/test.jsonl` y `test_ood.jsonl` (nuevos), `test_v1.jsonl` y
 ### 2026-11-23 · Fase 3 · Desde cero: dorado, troceados, λ, reranker y «No lo sé»
 
 **Punto de partida.** Solo el corpus (149 documentos, 1,76 M caracteres). El código de la fase se
-escribe de nuevo, sin reutilizar nada de las fases 1 y 2 ni de la v1. Hardware: la porción MIG de
+escribe de nuevo, sin reutilizar nada de las fases 1 y 2. Hardware: la porción MIG de
 16 GB de la H200.
 
 **Conjunto dorado.** Se escribió leyendo el corpus. Son 60 preguntas con respuesta y 10 sin ella
@@ -994,7 +994,225 @@ Ficheros: `rag/gold/*.jsonl`, `reports/phase3_retrieval.json`, `phase3_lambda_sw
 `phase3_gate.json` y `.png`, `phase3_answers.json` y `phase3_answers_*.jsonl`,
 `logs/phase3_*.log`.
 
-## Arreglos tras probar las cuatro fases
+## Fase 4 · Agente y API
+
+### 2026-11-18 · API · La API arranca siempre, aunque falten fases
+
+**Qué queríamos saber.** Cómo trabajar las cuatro fases en paralelo sin que una fase sin
+terminar impida probar las demás desde la API.
+
+**Qué hicimos.** Restaurar `api/` y Docker desde la plantilla del curso y cambiar
+`api/backends.py`: cada fase se carga la primera vez que se usa, y si su módulo todavía no
+existe la API responde 501 con el nombre de la fase en vez de no arrancar.
+
+**Qué pasó.** `uv run arca-api` arranca con todas las fases pendientes y `/health` dice cuáles
+faltan. `tests/test_api.py` lo comprueba.
+
+**Qué concluimos.** Cada fase se puede probar en cuanto está, sin esperar a las demás.
+
+### 2026-11-22 · Fase 4 · Prompts y memoria
+
+**Qué queríamos saber.** Cómo presentar las herramientas al modelo y cómo evitar que la
+conversación crezca hasta no caber en el contexto.
+
+**Qué hicimos.**
+- Prompt ReAct en dos versiones (`agent/prompts.py`): nativa, con las herramientas en la
+  plantilla de chat de Qwen3 (la que se usa por defecto), y de texto, pegadas en el prompt como
+  en clase. Reglas del dominio: qué herramienta usar para qué y responder «No puedo responder»
+  si no hay datos. **Sin ejemplos de argumentos**, porque los modelos pequeños los copian; se
+  deja preparada una versión con ejemplo (`ARCA_AGENT_RULES=example`) para comprobarlo.
+- Memoria con presupuesto de 9000 tokens (`agent/memory.py`): la tarea se queda siempre; los
+  últimos 6 mensajes van enteros; los resultados viejos de herramientas se recortan a 600
+  caracteres; si aún no cabe, lo antiguo se resume con el propio cerebro. Con `session_id` la
+  memoria se conserva entre peticiones.
+
+**Qué pasó.** 7 tests de la memoria: recorte, resumen, mensajes fijos y presupuesto.
+
+**Qué concluimos.** Resumir antes que truncar a ciegas, porque un resultado de herramienta
+viejo puede tener la cifra que hace falta al final. Quedan sin medir con modelo real la versión
+con ejemplo y la memoria en conversaciones largas (ver la entrada del 28-nov).
+
+### 2026-11-22 · Fase 4 · Banco de 20 tareas y evaluación
+
+**Qué queríamos saber.** Cómo medir el agente de forma automática, sin revisar respuestas a mano.
+
+**Qué hicimos.** `agent/bench/build_tasks.py` genera `tasks.jsonl`: 20 tareas en español que
+obligan a encadenar al menos dos herramientas (clasificar + multa ×5, clasificar + citar ×4,
+buscar + calcular ×5, clasificar + informe ×2, dos multas ×2) y 2 imposibles. Cada una lleva
+una comprobación automática (expresiones regulares e importes con formatos de euro tolerantes).
+Las respuestas esperadas se calcularon con el motor de reglas, no a mano. `agent/evaluate.py`
+mide éxito con intervalo de Wilson al 95 %, uso de las herramientas requeridas, pasos, tokens,
+tiempo y motivo de parada, y guarda tras cada tarea (`--resume`).
+
+**Qué pasó.** 6 tests de las comprobaciones y del resumen.
+
+**Qué concluimos.** Con 20 tareas los intervalos son anchos (un 90 % va de 70 a 97): las
+diferencias pequeñas entre configuraciones no serán significativas, y así se dirá.
+
+### 2026-11-22 · Fase 4 · Bucle ReAct, cerebros y visor de trazas
+
+**Qué queríamos saber.** Cómo hacer un bucle que no se rompa con las salidas imperfectas de un
+modelo pequeño.
+
+**Qué hicimos.**
+- Bucle propio, sin frameworks (`agent/react_agent.py`, `toolbox.py`). Una acción por paso; la
+  generación se corta en `</tool_call>` para que el modelo no se invente la observación.
+  Cualquier error (herramienta desconocida, argumentos que faltan o sobran, JSON roto,
+  excepción, tiempo agotado) vuelve al modelo como observación. Tiempo máximo por herramienta,
+  detección de bucles (3 llamadas iguales seguidas), límite de pasos y el informe PDF solo si
+  la tarea lo pide.
+- Tres cerebros intercambiables (`agent/brains.py`): `base` (Qwen3-0.6B), `rlm` (el mismo con
+  el adaptador de la fase 1) y `thinking` (Qwen3-1.7B con razonamiento). `base` frente a `rlm`
+  aísla el efecto del entrenamiento.
+- Visor (`agent/ui.py`): cada paso de la traza en colores, llamando a la API.
+- Campos opcionales nuevos en `api/schemas.py`, sin tocar los obligatorios: `session_id` en la
+  petición (memoria entre peticiones), y `stop_reason` y `memory_compressions` en la respuesta.
+
+**Qué pasó.** 14 tests del bucle con un cerebro falso que devuelve salidas preparadas, y 2 del
+visor.
+
+**Qué concluimos.** El bucle está probado sin GPU. `agent/connectors.py` queda como el único
+punto que depende de cómo están escritas las fases 2 y 3.
+
+### 2026-11-23 · Fase 4 · Conexión con las fases 2 y 3 y despliegue en la DGX
+
+**Qué queríamos saber.** Si el agente funciona con las herramientas reales y si la API completa
+cabe en nuestra GPU.
+
+**Qué hicimos.** `connectors.py` envuelve las 5 herramientas de la fase 2 tal cual y añade
+`search_knowledge_base`, que usa solo la búsqueda del RAG (la respuesta la escribe el agente);
+dentro de la API comparte el buscador con `/rag`, así que se carga una vez. `api/warmup.py` hace
+una llamada a cada endpoint para cargar los modelos antes de una demo. La API se lanza en el
+puerto 8077 (el 8000 lo usaba otro equipo) y, para verla en el navegador a través del proxy de
+la DGX, lee su dirección de `ARCA_API_ROOT_PATH`.
+
+**Qué pasó.** Con todas las fases en local, las cuatro respondían 500
+(`CUBLAS_STATUS_ALLOC_FAILED`): la sesión es un trozo MIG de 16 GB y dos Qwen3-4B (fases 2 y 3),
+embedder, reranker y los cerebros no caben. Con las fases 2 y 3 generando en el servidor central
+(cambio de Victoria), la API ocupa unos 9 GB y `api/warmup.py` da las 5 llamadas correctas.
+
+**Qué concluimos.** Para la demo basta la GPU de 16 GB si lo que genera texto largo va al
+servidor central. 319 tests en verde tras unir las cuatro fases.
+
+### 2026-11-23 · Fase 4 · Primera prueba real del agente
+
+**Qué queríamos saber.** Si el agente encadena bien las herramientas con un modelo real.
+
+**Qué hicimos.** Caso: «Un banco que factura 3.000 millones usa un modelo de solvencia para
+hipotecas. Clasifícalo y calcula la multa máxima», con el cerebro `thinking`.
+
+**Qué pasó.** La multa sale bien (90 M€: la calcula la herramienta), la clasificación no:
+1. Busca un anexo antes de clasificar y se lo inventa (III.4.a, empleo; lo correcto es III.5.b).
+2. Llama a `classify_risk` con los 40 hechos posibles y **escribe él mismo el resultado**
+   dentro de la llamada (`"label": "alto_riesgo"`, `"reasons": …`).
+3. El JSON lleva una `}` de más, la llamada falla, no reintenta y responde con lo inventado.
+
+Dos cambios: el parser lee la primera llamada válida aunque sobre algo detrás
+(`json.JSONDecoder().raw_decode`), y reglas nuevas en el prompt (clasificar antes de citar,
+poner solo los hechos ciertos, reintentar tras un error, no responder con nada que no haya
+devuelto una herramienta). Repetido: ahora clasifica primero, pero pone todos los hechos a
+`false` y sale `riesgo_minimo`.
+
+**Qué concluimos.** El bucle y las herramientas funcionan; falla el cerebro. Traducir una
+descripción a 40 hechos es demasiado para un modelo de 1.7B.
+
+### 2026-11-23 · Fase 4 · Comparación de cerebros en las 20 tareas
+
+**Qué queríamos saber.** ¿Ayuda haber entrenado el modelo para razonar cuando lo ponemos a
+actuar? ¿Cuánto importa el tamaño del cerebro?
+
+**Qué hicimos.** `uv run python -m agent.evaluate --brains remote thinking rlm base`, con el
+mismo bucle, las mismas herramientas y `max_steps = 10`. `remote` es el modelo central de la
+universidad (entrada «El agente con el modelo central», en el proyecto final).
+
+**Qué pasó.**
+
+| Cerebro | Éxito (IC 95 %) | Herramientas requeridas | Pasos | Tokens | Segundos |
+|---|---|---|---|---|---|
+| `remote` (Qwen3.8-27B) | 90 % (70-97) | 80 % | 3,2 | 3 896 | 6,8 |
+| `thinking` (1.7B) | 30 % (15-52) | 60 % | 3,5 | 4 951 | 91,1 |
+| `rlm` (0.6B + fase 1) | 10 % (3-30) | 10 % | 6,2 | 9 824 | 140,4 |
+| `base` (0.6B) | 5 % (1-24) | 20 % | 2,15 | 1 781 | 8,3 |
+
+- `base` casi no usa herramientas: en 18 de 20 tareas responde directamente.
+- `rlm` sí las usa, pero se atasca: 6 bucles detectados y 6 tareas sin pasos. La fase 1 lo
+  entrenó para razonar y clasificar en un turno, no para llamar herramientas. Las protecciones
+  del bucle hicieron su trabajo.
+- Los 2 fallos de `remote` tienen la misma causa: marca `emotion_recognition` cuando la tarea
+  habla de vigilar un comportamiento. Examen online que detecta si se copia → dice prohibido
+  (Art. 5.1.f) y es alto riesgo (Anexo III.3.d), con multa de 15 M y no de 35 M. Detector de
+  mentiras en asilo → alto riesgo por III.1.c (emociones) cuando es un polígrafo (III.7.a).
+
+**Qué concluimos.** El tamaño del modelo decide: con el mismo bucle se pasa del 5 % al 90 %.
+`base` frente a `rlm` (5 % frente a 10 %) no es concluyente con 20 tareas: los intervalos se
+solapan. Quitar el razonamiento no se midió por separado: `thinking` frente a `base` mezcla
+tamaño y razonamiento.
+
+### 2026-11-24 · API · Evaluación en vivo en clase
+
+**Qué queríamos saber.** Si la API aguanta las preguntas de los profesores en directo.
+
+**Qué hicimos.** Levantar la API en una sesión nueva de la DGX, calentarla con
+`api/warmup.py` y pasar la dirección de `/docs`.
+
+**Qué pasó.**
+- La API nueva no arrancaba (`address already in use`): una API de una sesión anterior seguía
+  ocupando el 8077, y una variable `ARCA_API_PORT` que quedaba en la terminal pisaba la del
+  `.env`. Se levantó con `uvicorn` y el puerto y la dirección escritos en la orden (8093).
+- Ya caliente, las cinco llamadas del calentamiento tardan 0-10 s (agente: 6,6 s).
+- Las primeras peticiones lentas de los profesores no iban a nuestra API sino a la de otro
+  equipo: la dirección del proxy de la DGX solo funciona con sesión de Comillas abierta.
+
+**Qué concluimos.** Para la corrección hace falta lo que pide el enunciado: exponer la API con
+ngrok y dar esa URL. Antes de cada demo: parar las APIs antiguas, comprobar en `/health` el
+nombre del equipo y calentar.
+
+### 2026-11-28 · Fase 4 · Agente JSON frente a agente de código
+
+**Qué queríamos saber.** Si escribir las acciones como código (CodeAct) ahorra pasos o sube el
+acierto frente a nuestro agente JSON.
+
+**Qué hicimos.** `agent/code_agent.py`: el `CodeAgent` de smolagents con las mismas 6
+herramientas (pasan por el mismo `Toolbox`, con las mismas comprobaciones), las mismas reglas,
+el mismo cerebro `remote` y las mismas 20 tareas.
+`uv run python -m agent.code_agent --out reports/phase4_code_eval.json`.
+
+**Qué pasó.**
+
+| Agente | Éxito (IC 95 %) | Herramientas requeridas | Pasos | Tokens | Segundos |
+|---|---|---|---|---|---|
+| JSON | 90 % (70-97) | 80 % | 3,2 | 3 896 | 6,8 |
+| Código | 90 % (70-97) | 70 % | 3,25 | 20 140 | 13,1 |
+
+Fallan las mismas dos tareas, las de reconocimiento de emociones.
+
+**Qué concluimos.** El formato de la acción no cambia el acierto: el fallo es de comprensión
+del caso. Lo que dice CodeAct no se cumple aquí: no ahorra pasos, porque las tareas necesitan
+2-3 herramientas y el modelo prefiere mirar cada resultado antes de seguir. El agente de código
+gasta 5 veces más tokens y el doble de tiempo, sobre todo por el prompt de smolagents, que se
+repite en cada paso. Para este problema, JSON es igual de bueno y mucho más barato.
+
+**Sin hacer.** La ablación del prompt (nativo o texto, con o sin ejemplo de argumentos) y una
+prueba de la memoria con conversaciones largas. Ninguna tarea del banco llega al presupuesto
+de 9000 tokens, así que la compresión solo está comprobada con los tests.
+
+## Proyecto final · Mejoras tras probar las cuatro fases
+
+### 2026-11-23 · Fase 4 · El agente con el modelo central (`remote`)
+
+**Qué queríamos saber.** Si el fallo del agente con el 1.7B era del bucle o del cerebro.
+
+**Qué hicimos.** Un cuarto cerebro, `remote`: el modelo central de la universidad
+(Qwen3.8-27B-FP8 en vLLM), con el mismo cliente que ya usan `/tools` y `/rag` (`api/llm.py`).
+No ocupa GPU propia. Pasa a ser el cerebro por defecto de `/agent`.
+
+**Qué pasó.** En el caso del banco, con el mismo bucle y las mismas herramientas:
+`classify_risk(annex_iii_use_cases=["5.b"])` → alto riesgo, Anexo III.5.b →
+`compute_max_fine` → 90 M€ → respuesta completa en 3 pasos. En las 20 tareas, 90 % frente al
+30 % de `thinking` (tabla en la entrada de la comparación de cerebros).
+
+**Qué concluimos.** El agente estaba bien; le faltaba cerebro. Con `remote` la API completa
+cabe en la GPU de 16 GB, porque las tres fases que generan texto largo lo hacen en el servidor.
 
 ### 2026-11-24 · Fase 1 · El adaptador LoRA se fusiona al cargar
 
@@ -1027,7 +1245,7 @@ diferencia no significativa).**
 
 ### 2026-11-24 · Fase 3 · Corpus completo y reevaluación
 
-**Problema** (detectado el 23 nov, `docs/PHASE4_LOG.md`). El Markdown del Reglamento se escribía
+**Problema** (detectado el 23 nov). El Markdown del Reglamento se escribía
 desde el árbol de `ai_act_text`, que solo guarda los hijos de cada unidad. Se perdían unos
 3.700 caracteres en 19 ficheros: el Anexo VI vacío, la entrada en vigor del Art. 113, los
 puntos 1-2 y la frase de entrada del 3.1 del Anexo VII, y las frases de entrada de los Arts. 3,
