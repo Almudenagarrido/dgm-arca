@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARCA · Clasificación de sistemas de IA según el AI Act</title>
+<meta name="description" content="ARCA: agente con razonamiento, conocimiento y acción para clasificar sistemas de IA según el AI Act europeo. Proyecto final de Modelos Generativos Profundos (MIA, ICAI).">
+<style>
+  :root {
+    --ink: #1c2733;
+    --ink-2: #4b5866;
+    --muted: #7a8694;
+    --line: #e2e6eb;
+    --bg: #fbfbfa;
+    --card: #ffffff;
+    --accent: #1f4e79;
+    --accent-soft: #e8eff6;
+    --green: #1d7a55;
+    --green-soft: #e6f3ec;
+    --amber: #8a6418;
+    --amber-soft: #f8f0de;
+    --red: #a33a2f;
+    --red-soft: #f8e8e6;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  a { color: var(--accent); }
+  code { font-family: var(--mono); font-size: 0.88em; background: #f0f2f4; padding: 1px 5px; border-radius: 4px; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+  /* navigation */
+  nav { position: sticky; top: 0; z-index: 10; background: rgba(251,251,250,0.94); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+  nav .wrap { display: flex; align-items: center; gap: 22px; height: 54px; overflow-x: auto; white-space: nowrap; }
+  nav .brand { font-weight: 700; letter-spacing: 0.04em; color: var(--ink); text-decoration: none; margin-right: auto; }
+  nav a.l { color: var(--ink-2); text-decoration: none; font-size: 14px; }
+  nav a.l:hover { color: var(--accent); }
+
+  /* hero */
+  header.hero { padding: 72px 0 56px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #f2f5f8 0%, var(--bg) 100%); }
+  .eyebrow { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 14px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.12; margin: 0 0 14px; letter-spacing: -0.01em; }
+  h1 .acr { color: var(--accent); }
+  .lead { font-size: 19px; color: var(--ink-2); max-width: 760px; margin: 0 0 28px; }
+  .team { font-size: 14px; color: var(--muted); margin: 0 0 28px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-block; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 15px; border: 1px solid var(--accent); }
+  .btn.primary { background: var(--accent); color: #fff; }
+  .btn.ghost { color: var(--accent); background: #fff; }
+
+  /* sections */
+  section { padding: 64px 0 8px; }
+  h2 { font-size: 28px; margin: 0 0 8px; letter-spacing: -0.01em; }
+  h2 .num { color: var(--muted); font-weight: 500; margin-right: 10px; }
+  .sub { color: var(--ink-2); max-width: 780px; margin: 0 0 28px; }
+  h3 { font-size: 18px; margin: 0 0 8px; }
+  .grid { display: grid; gap: 18px; }
+  .g2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .g4 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+  .card p { margin: 0; color: var(--ink-2); font-size: 15px; }
+  .card .tag { display: inline-block; font-family: var(--mono); font-size: 13px; color: var(--accent); background: var(--accent-soft); padding: 2px 8px; border-radius: 5px; margin-bottom: 10px; }
+
+  /* problem */
+  .labels { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 0; }
+  .label { padding: 6px 12px; border-radius: 999px; font-size: 14px; font-weight: 600; }
+  .label.p { background: var(--red-soft); color: var(--red); }
+  .label.h { background: var(--amber-soft); color: var(--amber); }
+  .label.l { background: var(--accent-soft); color: var(--accent); }
+  .label.m { background: var(--green-soft); color: var(--green); }
+  .chain { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; font-size: 14px; }
+  .chain span.step { background: #f0f2f4; border-radius: 6px; padding: 4px 10px; }
+  .chain span.arrow { color: var(--muted); }
+
+  /* architecture */
+  figure { margin: 0 0 24px; }
+  figure img { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+
+  /* examples */
+  .example { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-bottom: 22px; }
+  .example .head { padding: 14px 22px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .example .head .ep { font-family: var(--mono); font-size: 14px; color: var(--accent); }
+  .example .head .meta { font-size: 13px; color: var(--muted); }
+  .example .body { padding: 20px 22px; }
+  .q { font-size: 16px; margin: 0 0 16px; padding-left: 14px; border-left: 3px solid var(--accent); }
+  .trace { list-style: none; padding: 0; margin: 0 0 16px; counter-reset: step; }
+  .trace li { position: relative; padding: 10px 0 10px 40px; border-bottom: 1px dashed var(--line); font-size: 15px; }
+  .trace li:last-child { border-bottom: 0; }
+  .trace li::before { counter-increment: step; content: counter(step); position: absolute; left: 0; top: 10px; width: 26px; height: 26px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .trace .call { font-family: var(--mono); font-size: 13.5px; color: var(--ink); }
+  .trace .obs { color: var(--ink-2); display: block; margin-top: 2px; }
+  .answer { background: var(--green-soft); border-radius: 8px; padding: 14px 16px; font-size: 15px; }
+  .answer strong { color: var(--green); }
+  .answer.abst { background: #f0f2f4; }
+  .answer.abst strong { color: var(--ink-2); }
+
+  /* results */
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px; margin-bottom: 28px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
+  .kpi .phase { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .kpi .val { font-size: 38px; font-weight: 700; color: var(--accent); line-height: 1.15; margin: 6px 0 4px; }
+  .kpi .what { font-size: 14px; color: var(--ink-2); }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: 15px; margin-bottom: 14px; }
+  th, td { text-align: left; padding: 11px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: #f4f6f8; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-2); }
+  tr:last-child td { border-bottom: 0; }
+  td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .better { color: var(--green); font-weight: 600; }
+  .worse { color: var(--red); font-weight: 600; }
+  .note { font-size: 14px; color: var(--muted); margin: 0 0 8px; }
+  .table-scroll { overflow-x: auto; }
+
+  /* decisions */
+  .dec h3 { font-size: 16px; }
+  .dec .alt { font-size: 14px; color: var(--muted); margin-top: 8px; }
+
+  footer { margin-top: 72px; padding: 36px 0 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#">ARCA</a>
+    <a class="l" href="#problema">Problema</a>
+    <a class="l" href="#arquitectura">Arquitectura</a>
+    <a class="l" href="#ejemplos">Ejemplos</a>
+    <a class="l" href="#resultados">Resultados</a>
+    <a class="l" href="#decisiones">Decisiones</a>
+    <a class="l" href="#escalabilidad">Escalabilidad</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Modelos Generativos Profundos · MIA · ICAI · Proyecto final</p>
+    <h1>ARCA: clasificación de sistemas de IA según el AI Act</h1>
+    <p class="lead">Agente con Razonamiento, Conocimiento y Acción. A partir de la descripción de un sistema en lenguaje natural, lo clasifica según el Reglamento (UE) 2024/1689 y cita el artículo o el punto del anexo que lo justifica.</p>
+    <p class="team">Almudena Garrido · Gloria Vidal-Quadras · Victoria Guillén</p>
+    <div class="buttons">
+      <a class="btn primary" href="https://github.com/Almudenagarrido/dgm-arca">Repositorio</a>
+      <a class="btn ghost" href="https://chalice-oasis-landowner.ngrok-free.dev/docs">Probar la API</a>
+      <a class="btn ghost" href="informe.pdf">Informe técnico</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- 1. Problem -->
+  <section id="problema">
+    <h2><span class="num">01</span>El problema</h2>
+    <p class="sub">Los responsables de <em>compliance</em> y los abogados tienen que evaluar los sistemas de IA de su empresa, una tarea que hoy se hace leyendo a mano el reglamento y las directrices de la Comisión. La clasificación depende de una cadena de condiciones en la que es fácil equivocarse, y una etiqueta sin su base legal no sirve.</p>
+    <div class="grid g2">
+      <div class="card">
+        <h3>Cuatro categorías de riesgo</h3>
+        <p>Cada sistema recibe una etiqueta y el artículo o punto del anexo que la justifica.</p>
+        <div class="labels">
+          <span class="label p">Prohibido</span>
+          <span class="label h">Alto riesgo</span>
+          <span class="label l">Riesgo limitado</span>
+          <span class="label m">Riesgo mínimo</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Una cadena de condiciones</h3>
+        <p>Los artículos se aplican en el mismo orden que el reglamento:</p>
+        <div class="chain">
+          <span class="step">Art. 5 · prohibiciones</span><span class="arrow">→</span>
+          <span class="step">Anexos I y III</span><span class="arrow">→</span>
+          <span class="step">Excepciones del Art. 6.3</span><span class="arrow">→</span>
+          <span class="step">Art. 50 · transparencia</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Architecture -->
+  <section id="arquitectura">
+    <h2><span class="num">02</span>Arquitectura</h2>
+    <p class="sub">Una API con un endpoint por fase. Las cuatro comparten un motor de reglas (<code>rlm/aiact_rules.py</code>), el AI Act escrito como código, que genera y etiqueta los datos, comprueba las respuestas durante el entrenamiento y es la herramienta <code>classify_risk</code>. Ninguna etiqueta del proyecto se ha escrito a mano.</p>
+    <figure>
+      <img src="arquitectura.svg" alt="Diagrama de arquitectura de ARCA: API con cuatro fases, motor de reglas común y servidor central de inferencia">
+      <figcaption>Los modelos pequeños se ejecutan en una partición de 16 GB de una H200; la generación de las fases 2 y 3 y el cerebro del agente, en el servidor central de la universidad (Qwen3.8-27B).</figcaption>
+    </figure>
+    <div class="grid g4">
+      <div class="card"><span class="tag">/reasoning</span><h3>1 · Razonamiento</h3><p>Qwen3-0.6B con LoRA, entrenado con SFT sobre trazas destiladas de Qwen3-8B y después con GRPO y recompensas verificables (formato, exactitud y cita).</p></div>
+      <div class="card"><span class="tag">/tools</span><h3>2 · Herramientas</h3><p>Bucle propio con cinco herramientas: motor de reglas, texto oficial del reglamento (CELLAR), multa máxima del Art. 99, informe PDF y calculadora.</p></div>
+      <div class="card"><span class="tag">/rag</span><h3>3 · Conocimiento</h3><p>Búsqueda híbrida (BM25 + Qwen3-Embedding, λ = 0,7), <em>reranker</em> y un umbral que responde «No lo sé» cuando el corpus no tiene la respuesta.</p></div>
+      <div class="card"><span class="tag">/agent</span><h3>4 · Agente</h3><p>Bucle ReAct que combina las tres fases, con memoria de 9000 tokens, detección de bucles y cuatro cerebros intercambiables.</p></div>
+    </div>
+  </section>
+
+  <!-- 3. Examples -->
+  <section id="ejemplos">
+    <h2><span class="num">03</span>Ejemplos de funcionamiento</h2>
+    <p class="sub">Respuestas reales de la API desplegada.</p>
+
+    <div class="example">
+      <div class="head"><span class="ep">POST /agent · cerebro remote</span><span class="meta">3 pasos · 3.296 tokens · ~13 s</span></div>
+      <div class="body">
+        <p class="q">«Un banco que factura 3.000 millones usa un modelo de solvencia para hipotecas. Clasifícalo y calcula la multa máxima si incumple sus obligaciones.»</p>
+        <ol class="trace">
+          <li><span class="call">classify_risk(annex_iii_use_cases=["5.b"])</span><span class="obs">→ alto riesgo, Anexo III.5.b (evaluación de la solvencia de personas físicas), con sus obligaciones</span></li>
+          <li><span class="call">compute_max_fine(infringement="other_obligation", annual_turnover_eur=3000000000)</span><span class="obs">→ 90.000.000 €: el mayor de 15 M€ y el 3&nbsp;% de la facturación (Art. 99.4)</span></li>
+          <li><span class="call">final_answer(…)</span></li>
+        </ol>
+        <div class="answer"><strong>Alto riesgo</strong> por el Anexo III.5.b (Art. 6.2), con las obligaciones de los Arts. 4, 9-17, 26, 27, 43, 48, 49 y 86, y una <strong>multa máxima de 90.000.000 €</strong> (Art. 99.4).</div>
+      </div>
+    </div>
+
+    <div class="grid g2">
+      <div class="example">
+        <div class="head"><span class="ep">POST /rag · con respuesta</span><span class="meta">híbrido · top-5</span></div>
+        <div class="body">
+          <p class="q">«¿Qué multa hay por usar una práctica de IA prohibida?»</p>
+          <div class="answer">Hasta <strong>35 M€ o el 7&nbsp;%</strong> de la facturación mundial, y 1,5 M€ para las instituciones de la UE, citando las directrices y los Arts. 99 y 100. Todas las citas corresponden a fragmentos recuperados.</div>
+        </div>
+      </div>
+      <div class="example">
+        <div class="head"><span class="ep">POST /rag · sin respuesta en el corpus</span><span class="meta">umbral 0,9939</span></div>
+        <div class="body">
+          <p class="q">«¿Qué organismo supervisa la IA en España?»</p>
+          <div class="answer abst"><strong>«No lo sé».</strong> El mejor fragmento no supera el umbral del <em>reranker</em> y el sistema se abstiene antes de llamar al generador: en un contexto legal es preferible no responder a inventar.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Results -->
+  <section id="resultados">
+    <h2><span class="num">04</span>Resultados</h2>
+    <p class="sub">Cada cifra procede de un informe de <code>reports/</code> en el repositorio, y su evolución está documentada en el cuaderno de experimentos.</p>
+
+    <div class="kpis">
+      <div class="kpi"><div class="phase">Fase 1 · Razonamiento</div><div class="val">75,5&nbsp;%</div><div class="what">etiqueta correcta tras GRPO (26,5&nbsp;% el modelo base); 83&nbsp;% fuera de distribución</div></div>
+      <div class="kpi"><div class="phase">Fase 2 · Herramientas</div><div class="val">100&nbsp;%</div><div class="what">respuestas correctas con el modelo central (89&nbsp;% con Qwen3-4B; 11&nbsp;% sin herramientas)</div></div>
+      <div class="kpi"><div class="phase">Fase 3 · Conocimiento</div><div class="val">85&nbsp;%</div><div class="what">respuestas correctas con el modelo central; 100&nbsp;% de citas válidas y abstención en las 10 preguntas sin respuesta</div></div>
+      <div class="kpi"><div class="phase">Fase 4 · Agente</div><div class="val">90&nbsp;%</div><div class="what">de 20 tareas de varias herramientas (IC 95&nbsp;%: 70-97&nbsp;%); 5-30&nbsp;% con los modelos pequeños</div></div>
+    </div>
+
+    <h3>El cerebro importa más que el bucle</h3>
+    <p class="note">Mismo bucle, mismas herramientas y mismas 20 tareas; solo cambia el modelo que lo dirige.</p>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>Agente y cerebro</th><th>Éxito (IC 95&nbsp;%)</th><th>Pasos</th><th>Tokens</th><th>Segundos</th></tr></thead>
+      <tbody>
+        <tr><td>JSON · remote (Qwen3.8-27B)</td><td class="n"><span class="better">90&nbsp;%</span> (70-97)</td><td class="n">3,2</td><td class="n">3.896</td><td class="n">6,8</td></tr>
+        <tr><td>Código (smolagents) · remote</td><td class="n">90&nbsp;% (70-97)</td><td class="n">3,25</td><td class="n">20.140</td><td class="n">13,1</td></tr>
+        <tr><td>JSON · thinking (Qwen3-1.7B)</td><td class="n">30&nbsp;% (15-52)</td><td class="n">3,5</td><td class="n">4.951</td><td class="n">91,1</td></tr>
+        <tr><td>JSON · rlm (0.6B + fase 1)</td><td class="n">10&nbsp;% (3-30)</td><td class="n">6,2</td><td class="n">9.824</td><td class="n">140,4</td></tr>
+        <tr><td>JSON · base (Qwen3-0.6B)</td><td class="n">5&nbsp;% (1-24)</td><td class="n">2,15</td><td class="n">1.781</td><td class="n">8,3</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3 style="margin-top:28px">Mejoras del proyecto final</h3>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>Mejora</th><th>Antes</th><th>Después</th></tr></thead>
+      <tbody>
+        <tr><td>Cerebro remoto del agente</td><td>30&nbsp;% de las tareas (Qwen3-1.7B)</td><td><span class="better">90&nbsp;%</span> (Qwen3.8-27B)</td></tr>
+        <tr><td>Fases 2 y 3 en el modelo central</td><td><code>/rag</code> ocupa 13,4 GB; la API no cabe en 16 GB</td><td><code>/rag</code> ocupa 3,5 GB; fase 2: <span class="better">100&nbsp;%</span>; fase 3: <span class="better">85&nbsp;%</span></td></tr>
+        <tr><td>LoRA fusionado al cargar</td><td>36 tokens/s</td><td><span class="better">70 tokens/s</span>, mismo acierto</td></tr>
+        <tr><td>Corpus completo</td><td>~3.700 caracteres perdidos</td><td>MRR@10 de 0,468 a 0,476</td></tr>
+        <tr><td>Troceado por carpeta</td><td>—</td><td>+0,007 de MRR, no significativo: se descarta</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <!-- 5. Decisions -->
+  <section id="decisiones">
+    <h2><span class="num">05</span>Decisiones y alternativas</h2>
+    <p class="sub">Cada decisión se comparó con al menos una alternativa medida.</p>
+    <div class="grid g2 dec">
+      <div class="card"><h3>Etiquetas del motor de reglas</h3><p>Reproducibles y comprobables, en lugar de anotación manual o de un modelo de lenguaje.</p><p class="alt">Contrapartida: solo cubren lo que el motor tiene codificado.</p></div>
+      <div class="card"><h3>Qwen3-0.6B en la Fase 1</h3><p>Se entrena en 16 GB en pocas horas y pasa del 26,5&nbsp;% al 75,5&nbsp;% con SFT y GRPO.</p><p class="alt">Contrapartida: falla más en los casos de alto riesgo.</p></div>
+      <div class="card"><h3>Plantilla nativa de Qwen3</h3><p>Argumentos correctos en el 85&nbsp;% de los casos, frente al 71&nbsp;% con el prompt de las diapositivas.</p><p class="alt">Activar el razonamiento no ayuda (68&nbsp;%).</p></div>
+      <div class="card"><h3>Reranker y umbral de abstención</h3><p>El <em>reranker</em> sube las respuestas correctas del 77&nbsp;% al 83&nbsp;%; el umbral añade abstenciones correctas.</p><p class="alt">Contrapartida: pierde tres respuestas buenas. En un contexto legal, se prefiere no responder a inventar.</p></div>
+      <div class="card"><h3>Agente JSON frente a agente de código</h3><p>El mismo acierto (90&nbsp;%) y los mismos fallos, con cinco veces menos tokens.</p><p class="alt">El agente de código no ahorra pasos: las tareas necesitan solo dos o tres herramientas.</p></div>
+      <div class="card"><h3>λ = 0,7 en la búsqueda híbrida</h3><p>Elegido con validación cruzada en cinco particiones: estable en todas, con MRR@10 de 0,476.</p><p class="alt">Solo denso: 0,443. Solo BM25: 0,296.</p></div>
+    </div>
+  </section>
+
+  <!-- 6. Scalability -->
+  <section id="escalabilidad">
+    <h2><span class="num">06</span>Escalabilidad y limitaciones</h2>
+    <p class="sub">Latencia y consultas atendidas por minuto con 1 y con 4 peticiones simultáneas (<code>api/load_test.py</code>).</p>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>Endpoint</th><th>Genera en</th><th>Latencia, 1 petición</th><th>Latencia, 4 simultáneas</th><th>Consultas/min (1 → 4)</th></tr></thead>
+      <tbody>
+        <tr><td><code>/reasoning</code></td><td>nuestra GPU (0,6B)</td><td class="n">4,3 s</td><td class="n">28,5 s</td><td class="n"><span class="worse">14 → 8</span></td></tr>
+        <tr><td><code>/tools</code></td><td>servidor central</td><td class="n">4,8 s</td><td class="n">9,1 s</td><td class="n"><span class="better">12 → 25</span></td></tr>
+        <tr><td><code>/rag</code></td><td>servidor central</td><td class="n">3,2 s</td><td class="n">5,0 s</td><td class="n"><span class="better">18 → 41</span></td></tr>
+        <tr><td><code>/agent</code></td><td>servidor central</td><td class="n">12,9 s</td><td class="n">20,8 s</td><td class="n"><span class="better">4 → 11</span></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="grid g2" style="margin-top:18px">
+      <div class="card"><h3>Para llevarlo a producción</h3><p>Servir también la Fase 1 con vLLM o detrás de una cola, autenticación y límite de peticiones, varias réplicas detrás de un balanceador, monitorización con alertas, y actualizar el corpus y el motor de reglas cuando cambie el reglamento, con los bancos de pruebas como regresión.</p></div>
+      <div class="card"><h3>Limitaciones actuales</h3><p>Sin el servidor central, el mejor cerebro local resuelve el 30&nbsp;% de las tareas. El motor de reglas solo cubre lo que tiene codificado, así que ARCA no sustituye la revisión de un jurista. Las descripciones de los sistemas pueden ser confidenciales.</p></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>ARCA · Almudena Garrido, Gloria Vidal-Quadras y Victoria Guillén · Modelos Generativos Profundos, MIA, ICAI · 2026</span>
+    <span><a href="https://github.com/Almudenagarrido/dgm-arca">Repositorio</a> · <a href="https://github.com/Almudenagarrido/dgm-arca/blob/main/docs/EXPERIMENTS.md">Cuaderno de experimentos</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
