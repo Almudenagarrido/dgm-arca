@@ -16,6 +16,9 @@ empresa, una tarea que hoy se hace leyendo a mano el reglamento y las directrice
 <https://chalice-oasis-landowner.ngrok-free.dev/docs>, donde cada endpoint se puede probar desde
 el navegador. Las instrucciones para levantarla en local están en [Levantarlo](#levantarlo).
 
+**Informe técnico.** [`docs/informe.pdf`](docs/informe.pdf) recoge el problema, la arquitectura,
+los resultados de cada fase y las mejoras del proyecto final.
+
 ![Arquitectura de ARCA](docs/arquitectura.svg)
 
 | Fase | Endpoint | Resultado principal |
