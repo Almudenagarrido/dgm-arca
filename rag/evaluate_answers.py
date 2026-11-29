@@ -24,6 +24,9 @@ The judge defaults to the generator itself (Qwen3-4B, same instance, no extra me
 16 GB GPU partition does not fit Qwen3-4B and Qwen3-8B together. A model grading its own
 answers can be lenient, so ``--judge`` takes another model when there is room, and the
 verdicts were checked by hand on a sample (see rag/README.md).
+
+``--remote`` generates the answers on the ``LLM_*`` server (the university vLLM) while the judge
+stays the local Qwen3-4B, so the scores are comparable with the local run.
 """
 
 from __future__ import annotations
@@ -38,7 +41,7 @@ import numpy as np
 
 from rag.embed import Embedder
 from rag.evaluate import REPORTS, bootstrap_ci
-from rag.generate import DEFAULT_MODEL, Generator, RagPipeline
+from rag.generate import DEFAULT_MODEL, Generator, OpenAIGenerator, RagPipeline
 from rag.goldset import GOLD_DIR, RelevanceJudge, load_gold
 from rag.rerank import Reranker
 from rag.retriever import KnowledgeBase
@@ -164,6 +167,9 @@ def main() -> None:
     )
     parser.add_argument("--model", default=os.environ.get("ARCA_RAG_MODEL", DEFAULT_MODEL))
     parser.add_argument("--judge", default=JUDGE_MODEL)
+    parser.add_argument(
+        "--remote", action="store_true", help="generate on the LLM_* server; the judge stays local"
+    )
     parser.add_argument("--out", default=str(REPORTS / "phase3_answers.json"))
     args = parser.parse_args()
 
@@ -172,9 +178,10 @@ def main() -> None:
         min_score = json.loads((REPORTS / "phase3_gate.json").read_text())["rerank"]["threshold"]
 
     kb = KnowledgeBase.build(args.config, Embedder(), lam=args.lam)
-    generator = Generator(args.model)
+    generator = OpenAIGenerator.from_env() if args.remote else Generator(args.model)
     reranker = Reranker()
-    judge = generator if args.judge == args.model else Generator(args.judge, max_new_tokens=8)
+    same_model = args.judge == args.model and not args.remote
+    judge = generator if same_model else Generator(args.judge, max_new_tokens=8)
     relevance = RelevanceJudge()
     gold = load_gold(GOLD_DIR / "gold.jsonl")
 
@@ -186,7 +193,7 @@ def main() -> None:
     report = {
         "config": args.config,
         "lambda": args.lam,
-        "model": args.model,
+        "model": generator.model_name,
         "judge": args.judge,
         "min_score": min_score,
         "variants": {},
@@ -196,7 +203,7 @@ def main() -> None:
     for name in args.variants:
         summary, rows = evaluate_variant(name, pipelines[name], gold, judge, relevance)
         report["variants"][name] = summary
-        with out.with_name(f"phase3_answers_{name}.jsonl").open("w") as f:
+        with out.with_name(f"{out.stem}_{name}.jsonl").open("w") as f:
             for row in rows:
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")
 

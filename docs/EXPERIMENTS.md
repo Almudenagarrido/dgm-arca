@@ -1329,3 +1329,26 @@ el caso no pide.
 
 **Qué concluimos.** Se reproduce. Con este modelo el banco se queda corto: casi todo sale bien y ya
 no distingue entre configuraciones.
+
+### 2026-11-29 · Fase 3 · Respuestas generadas por el modelo central
+
+**Qué queríamos saber.** Cómo responde el RAG cuando genera el modelo central, que hasta ahora solo
+se había probado con cuatro preguntas en la API.
+
+**Qué hicimos.** `rag.evaluate_answers` acepta `--remote`: genera en el servidor `LLM_*` y el juez
+sigue siendo Qwen3-4B en local, el mismo que puntuó la versión local, para que las cifras sean
+comparables. Los `.jsonl` de cada variante toman el nombre de `--out`, así que no pisan los locales.
+`uv run python -m rag.evaluate_answers --remote --min-score 0.9939 --out reports/phase3_answers_remote.json`
+
+**Qué pasó.** El mismo dorado de 70 preguntas:
+
+| Variante | Contexto | Correcta (local → remoto) | Fiel | Citas válidas | Cita la evidencia | Abst. falsa | Abst. sin respuesta |
+|---|---|---|---|---|---|---|---|
+| hybrid | 63 % | 77 → 83 % | 88 % | 100 % | 62 % | 10 % | 80 % |
+| rerank | 67 % | 83 → 92 % | 92 % | 100 % | 67 % | 7 % | 90 % |
+| full | 67 % | 78 → 85 % | 87 % | 100 % | 62 % | 12 % | 100 % |
+
+**Qué concluimos.** El modelo central mejora las respuestas en las tres variantes sin cambiar la
+recuperación (el contexto es el mismo), y con el umbral se abstiene en las 10 preguntas sin
+respuesta (antes, 9). El umbral sigue costando algunas respuestas correctas (abstención falsa del
+12 %).

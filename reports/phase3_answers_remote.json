@@ -1,0 +1,111 @@
+{
+ "config": "recursive-1000+title",
+ "lambda": 0.7,
+ "model": "qwen3.8-27b-fp8",
+ "judge": "Qwen/Qwen3-4B",
+ "min_score": 0.9939,
+ "variants": {
+  "hybrid": {
+   "context_hit": 0.6333333333333333,
+   "context_hit_ci95": [
+    0.5166666666666667,
+    0.75
+   ],
+   "correct": 0.8333333333333334,
+   "correct_ci95": [
+    0.7333333333333333,
+    0.9333333333333333
+   ],
+   "faithful": 0.8833333333333333,
+   "faithful_ci95": [
+    0.8,
+    0.9666666666666667
+   ],
+   "citations_valid": 1.0,
+   "citations_valid_ci95": [
+    1.0,
+    1.0
+   ],
+   "cites_evidence": 0.6166666666666667,
+   "cites_evidence_ci95": [
+    0.5,
+    0.7337499999999977
+   ],
+   "false_abstention": 0.1,
+   "false_abstention_ci95": [
+    0.03333333333333333,
+    0.18333333333333332
+   ],
+   "faithful_when_answered": 0.9814814814814815,
+   "abstained_unanswerable": 0.8
+  },
+  "rerank": {
+   "context_hit": 0.6666666666666666,
+   "context_hit_ci95": [
+    0.55,
+    0.7833333333333333
+   ],
+   "correct": 0.9166666666666666,
+   "correct_ci95": [
+    0.85,
+    0.9833333333333333
+   ],
+   "faithful": 0.9166666666666666,
+   "faithful_ci95": [
+    0.8333333333333334,
+    0.9833333333333333
+   ],
+   "citations_valid": 1.0,
+   "citations_valid_ci95": [
+    1.0,
+    1.0
+   ],
+   "cites_evidence": 0.6666666666666666,
+   "cites_evidence_ci95": [
+    0.55,
+    0.7833333333333333
+   ],
+   "false_abstention": 0.06666666666666667,
+   "false_abstention_ci95": [
+    0.016666666666666666,
+    0.13333333333333333
+   ],
+   "faithful_when_answered": 0.9821428571428571,
+   "abstained_unanswerable": 0.9
+  },
+  "full": {
+   "context_hit": 0.6666666666666666,
+   "context_hit_ci95": [
+    0.55,
+    0.7833333333333333
+   ],
+   "correct": 0.85,
+   "correct_ci95": [
+    0.75,
+    0.9333333333333333
+   ],
+   "faithful": 0.8666666666666667,
+   "faithful_ci95": [
+    0.7666666666666667,
+    0.95
+   ],
+   "citations_valid": 1.0,
+   "citations_valid_ci95": [
+    1.0,
+    1.0
+   ],
+   "cites_evidence": 0.6166666666666667,
+   "cites_evidence_ci95": [
+    0.5,
+    0.7337499999999977
+   ],
+   "false_abstention": 0.11666666666666667,
+   "false_abstention_ci95": [
+    0.05,
+    0.2
+   ],
+   "faithful_when_answered": 0.9811320754716981,
+   "abstained_unanswerable": 1.0
+  }
+ }
+}
