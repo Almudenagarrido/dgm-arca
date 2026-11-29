@@ -1313,3 +1313,19 @@ reports/phase2_eval_qwen3_0.6b.json`.
 
 **Qué concluimos.** Elige la herramienta con frecuencia, pero no rellena sus argumentos: el
 0,6B no sirve para esta fase, y por eso se usa Qwen3-4B.
+
+### 2026-11-29 · Fase 2 · El banco con el modelo central
+
+**Qué queríamos saber.** Si el 100 % de respuestas correctas del modelo central en la Fase 2
+(apuntado el 23 nov en `tool_use/README.md`) se reproduce y queda guardado en `reports/`.
+
+**Qué hicimos.** El banco de 34 casos con `ARCA_TOOLS_BACKEND=openai` (qwen3.8-27b-fp8, plantilla
+nativa, sin razonamiento): `uv run python -m tool_use.evaluate --out reports/phase2_eval_remote.json`.
+
+**Qué pasó.** Selección 100 %, argumentos 94,1 %, cadenas 100 %, etiqueta 100 %, respuesta
+correcta 100 %; 1,97 turnos y 7,4 s por caso. Los dos casos con argumentos distintos de los
+esperados (classify-07 y classify-08) tienen la etiqueta bien: el modelo añade hechos ciertos que
+el caso no pide.
+
+**Qué concluimos.** Se reproduce. Con este modelo el banco se queda corto: casi todo sale bien y ya
+no distingue entre configuraciones.
