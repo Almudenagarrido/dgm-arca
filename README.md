@@ -1,19 +1,20 @@
 # ARCA
 
-Agente con Razonamiento, Conocimiento y Acción: un asistente que clasifica sistemas de IA según
-el AI Act (Reglamento (UE) 2024/1689). Es la práctica final de Modelos Generativos Profundos
-(MIA, ICAI).
+**Agente con Razonamiento, Conocimiento y Acción** para la clasificación de sistemas de IA según
+el AI Act (Reglamento (UE) 2024/1689). Proyecto final de Modelos Generativos Profundos (MIA,
+ICAI).
 
-Le describes un sistema de IA en lenguaje natural («un banco usa un modelo que puntúa la
-solvencia de quienes piden un préstamo») y te dice si es prohibido, de alto riesgo, de
-riesgo limitado o de riesgo mínimo, con el artículo o el punto del anexo que lo justifica.
+A partir de la descripción de un sistema en lenguaje natural, ARCA lo clasifica como prohibido,
+de alto riesgo, de riesgo limitado o de riesgo mínimo, citando el artículo o el punto del anexo
+que lo justifica. También consulta el texto del reglamento, responde preguntas sobre él y sobre
+las directrices de la Comisión, y calcula la multa máxima por un incumplimiento.
 
-**Para quién.** Responsables de *compliance* y abogados que tienen que evaluar los sistemas de IA
-de su empresa y hoy lo hacen leyendo a mano el reglamento y las directrices de la Comisión.
+**Usuario.** Responsables de *compliance* y abogados que evalúan los sistemas de IA de su
+empresa, una tarea que hoy se hace leyendo a mano el reglamento y las directrices de la Comisión.
 
-**Demo.** Durante la evaluación, la API está en
-<https://chalice-oasis-landowner.ngrok-free.dev/docs> (con «Try it out» se prueba cada endpoint
-desde el navegador). Para levantarla en local, ver [Levantarlo](#levantarlo).
+**Demo.** Durante la evaluación, la API está disponible en
+<https://chalice-oasis-landowner.ngrok-free.dev/docs>, donde cada endpoint se puede probar desde
+el navegador. Las instrucciones para levantarla en local están en [Levantarlo](#levantarlo).
 
 ![Arquitectura de ARCA](docs/arquitectura.svg)
 
@@ -24,9 +25,9 @@ desde el navegador). Para levantarla en local, ver [Levantarlo](#levantarlo).
 | 3 · Conocimiento | `POST /rag` | **78 %** de respuestas correctas, 100 % de citas válidas, «No lo sé» en el 90 % de las preguntas sin respuesta |
 | 4 · Agente | `POST /agent` | **90 %** de 20 tareas de varias herramientas con el modelo central; 5-30 % con los modelos pequeños |
 
-Con el modelo central (Qwen3.8-27B), la fase 2 llega al **100 %** y la fase 3 al **85 %**; ver
-[Proyecto final](#proyecto-final--mejoras). Cada cifra sale de un informe de
-[`reports/`](reports/) y su historia está en el cuaderno de experimentos,
+Con el modelo central (Qwen3.8-27B), la Fase 2 alcanza el **100 %** y la Fase 3 el **85 %** (ver
+[Proyecto final](#proyecto-final--mejoras)). Todas las cifras proceden de los informes de
+[`reports/`](reports/), y su evolución está documentada en el cuaderno de experimentos,
 [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md).
 
 ---
