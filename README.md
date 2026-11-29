@@ -8,6 +8,13 @@ Le describes un sistema de IA en lenguaje natural («un banco usa un modelo que 
 solvencia de quienes piden un préstamo») y te dice si es prohibido, de alto riesgo, de
 riesgo limitado o de riesgo mínimo, con el artículo o el punto del anexo que lo justifica.
 
+**Para quién.** Responsables de *compliance* y abogados que tienen que evaluar los sistemas de IA
+de su empresa y hoy lo hacen leyendo a mano el reglamento y las directrices de la Comisión.
+
+**Demo.** Durante la evaluación, la API está en
+<https://chalice-oasis-landowner.ngrok-free.dev/docs> (con «Try it out» se prueba cada endpoint
+desde el navegador). Para levantarla en local, ver [Levantarlo](#levantarlo).
+
 ![Arquitectura de ARCA](docs/arquitectura.svg)
 
 | Fase | Endpoint | Resultado principal |
@@ -17,8 +24,10 @@ riesgo limitado o de riesgo mínimo, con el artículo o el punto del anexo que l
 | 3 · Conocimiento | `POST /rag` | **78 %** de respuestas correctas, 100 % de citas válidas, «No lo sé» en el 90 % de las preguntas sin respuesta |
 | 4 · Agente | `POST /agent` | **90 %** de 20 tareas de varias herramientas con el modelo central; 5-30 % con los modelos pequeños |
 
-Cada cifra sale de un informe de [`reports/`](reports/) y su historia está en el cuaderno de
-experimentos, [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md).
+Con el modelo central (Qwen3.8-27B), la fase 2 llega al **100 %** y la fase 3 al **85 %**; ver
+[Proyecto final](#proyecto-final--mejoras). Cada cifra sale de un informe de
+[`reports/`](reports/) y su historia está en el cuaderno de experimentos,
+[`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md).
 
 ---
 
@@ -255,6 +264,34 @@ vigilar un comportamiento con reconocer emociones.
 
 ---
 
+## Proyecto final · Mejoras
+
+Lo que cambió después de cerrar las cuatro fases, cada cosa con su entrada en
+[`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md):
+
+| Mejora | Antes | Después |
+|---|---|---|
+| Cerebro remoto del agente | 30 % de las tareas (Qwen3-1.7B) | 90 % (Qwen3.8-27B) |
+| Fases 2 y 3 en el modelo central | `/rag` ocupa 13,4 GB; la API no cabe en 16 GB | `/rag` ocupa 3,5 GB; respuesta correcta: fase 2, 100 %; fase 3, 85 % |
+| LoRA fusionado al cargar | 36 tokens/s | 70 tokens/s, mismo acierto |
+| Corpus completo | ~3.700 caracteres perdidos | MRR@10 de 0,468 a 0,476 |
+| Troceado por carpeta | — | +0,007 de MRR, no significativo: se descarta |
+
+**Concurrencia** (`api/load_test.py`, la misma consulta 8 veces, de una en una y 4 a la vez):
+
+| Endpoint | Genera en | Latencia, 1 petición | Latencia, 4 simultáneas | Consultas/min (1 → 4) |
+|---|---|---|---|---|
+| `/reasoning` | nuestra GPU (0,6B) | 4,3 s | 28,5 s | 14 → 8 |
+| `/tools` | servidor central | 4,8 s | 9,1 s | 12 → 25 |
+| `/rag` | servidor central | 3,2 s | 5,0 s | 18 → 41 |
+| `/agent` | servidor central | 12,9 s | 20,8 s | 4 → 11 |
+
+Lo que genera en el servidor central escala, porque vLLM agrupa las peticiones; `/reasoning`,
+con transformers en nuestra GPU, no: para producción habría que servirlo también con vLLM o
+detrás de una cola.
+
+---
+
 ## Levantarlo
 
 Hace falta Python 3.11 o 3.12 y [`uv`](https://docs.astral.sh/uv/), o Docker con
@@ -302,12 +339,16 @@ uv run python -m rlm.train_grpo              # GRPO (GPU)
 uv run python -m rlm.evaluate                # pass@1 base / SFT / GRPO
 uv run python -m tool_use.bench.build_cases  # banco de la fase 2
 uv run python -m tool_use.evaluate           # métricas de la fase 2, con y sin herramientas
+ARCA_TOOLS_BACKEND=openai uv run python -m tool_use.evaluate --out reports/phase2_eval_remote.json
 uv run python -m rag.evaluate                # fase 3: Recall@k y MRR, troceados y λ (GPU)
 uv run python -m rag.calibrate               # umbral del «No lo sé» (GPU)
 uv run python -m rag.evaluate_answers        # respuestas con juez LLM (GPU)
+uv run python -m rag.evaluate_answers --remote --out reports/phase3_answers_remote.json
 uv run python -m agent.bench.build_tasks     # banco de 20 tareas de la fase 4
 uv run python -m agent.evaluate              # fase 4: los cuatro cerebros
 uv run python -m agent.code_agent            # fase 4: agente de código, para comparar
+uv run python -m rlm.plots                   # figuras de la fase 1
+uv run python -m api.load_test --url http://localhost:8000   # latencia y concurrencia (API levantada)
 ```
 
 Las opciones de cada script están en su `--help` y en el README de cada carpeta.
