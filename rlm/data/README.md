@@ -30,6 +30,16 @@ etiqueta y cita correctos) se usan para el SFT.
 
 Los `.stats.json` de cada fichero dan la tasa de aceptación por etiqueta y por familia.
 
+Los tres `.jsonl` (46 MB) no van en git: están en la release
+[`sft-traces`](https://github.com/Almudenagarrido/dgm-arca/releases/tag/sft-traces). Para
+descargarlos en su sitio:
+
+```bash
+curl -L https://github.com/Almudenagarrido/dgm-arca/releases/download/sft-traces/sft-traces.tar.gz | tar xz -C rlm/data
+```
+
+O se regeneran con `rlm/distill.py` (comandos en su docstring; necesita GPU).
+
 ## Pilotos de destilación (se conservan a propósito)
 
 Antes de la destilación completa se probaron varios profesores y versiones de la ficha legal del

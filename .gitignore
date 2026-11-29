@@ -9,7 +9,7 @@ dist/
 # Entornos y secretos
 .env
 
-# Pesos, índices, cachés y resultados (los de la v1 están en Hugging Face)
+# Pesos, índices, cachés y resultados (los pesos están en la release rlm-weights)
 rlm/weights/
 rag/index/
 outputs/
@@ -19,6 +19,11 @@ wandb/
 .cache/
 hf_cache/
 reports/
+
+# Trazas de destilación grandes: en la release sft-traces (ver rlm/data/README.md)
+rlm/data/sft_traces.jsonl
+rlm/data/sft_traces_resample.jsonl
+rlm/data/sft_traces_merged.jsonl
 
 # Herramientas
 .pytest_cache/
