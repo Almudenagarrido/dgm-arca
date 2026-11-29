@@ -1352,3 +1352,28 @@ comparables. Los `.jsonl` de cada variante toman el nombre de `--out`, así que 
 recuperación (el contexto es el mismo), y con el umbral se abstiene en las 10 preguntas sin
 respuesta (antes, 9). El umbral sigue costando algunas respuestas correctas (abstención falsa del
 12 %).
+
+### 2026-11-29 · API · Latencia y concurrencia
+
+**Qué queríamos saber.** Cuánto tarda cada endpoint y si la API atiende más consultas cuando llegan
+varias a la vez.
+
+**Qué hicimos.** `api/load_test.py` manda la consulta de `api/warmup.py` 8 veces de una en una y 8
+con 4 a la vez, tras una llamada de calentamiento que no cuenta. API en la DGX con
+`ARCA_TOOLS_BACKEND=openai` y `LLM_BACKEND=openai`:
+`uv run python -m api.load_test --url http://localhost:8093`.
+
+**Qué pasó.**
+
+| Endpoint | Genera en | Mediana 1 / 4 a la vez | Consultas por minuto 1 → 4 |
+|---|---|---|---|
+| /reasoning | nuestra GPU (0,6B) | 4,3 / 28,5 s | 14 → 8 |
+| /tools | servidor central | 4,8 / 9,1 s | 12,5 → 25 |
+| /rag | servidor central | 3,2 / 5,0 s | 18,5 → 41 |
+| /agent | servidor central | 12,9 / 20,8 s | 4,5 → 11 |
+
+`/reasoning` genera unos 300 tokens a 69,5 tokens/s, lo que confirma la medida tras fusionar el LoRA.
+
+**Qué concluimos.** Lo que genera en el servidor central escala (vLLM agrupa las peticiones). La
+Fase 1, con transformers en nuestra GPU, no: las peticiones compiten por la GPU y atiende menos que
+de una en una. En producción habría que servirla con vLLM o detrás de una cola.

@@ -1,0 +1,101 @@
+{
+ "url": "http://localhost:8093",
+ "rows": [
+  {
+   "endpoint": "/reasoning",
+   "concurrency": 1,
+   "requests": 8,
+   "ok": 8,
+   "errors": [],
+   "wall_seconds": 34.4,
+   "calls_per_minute": 14.0,
+   "median_seconds": 4.3,
+   "p95_seconds": 4.3,
+   "mean_tokens": 299,
+   "tokens_per_second": 69.5
+  },
+  {
+   "endpoint": "/reasoning",
+   "concurrency": 4,
+   "requests": 8,
+   "ok": 8,
+   "errors": [],
+   "wall_seconds": 57.3,
+   "calls_per_minute": 8.4,
+   "median_seconds": 28.5,
+   "p95_seconds": 29.1,
+   "mean_tokens": 299,
+   "tokens_per_second": 10.5
+  },
+  {
+   "endpoint": "/tools",
+   "concurrency": 1,
+   "requests": 8,
+   "ok": 8,
+   "errors": [],
+   "wall_seconds": 38.4,
+   "calls_per_minute": 12.5,
+   "median_seconds": 4.8,
+   "p95_seconds": 5.3
+  },
+  {
+   "endpoint": "/tools",
+   "concurrency": 4,
+   "requests": 8,
+   "ok": 8,
+   "errors": [],
+   "wall_seconds": 19.3,
+   "calls_per_minute": 24.9,
+   "median_seconds": 9.1,
+   "p95_seconds": 10.4
+  },
+  {
+   "endpoint": "/rag",
+   "concurrency": 1,
+   "requests": 8,
+   "ok": 8,
+   "errors": [],
+   "wall_seconds": 25.9,
+   "calls_per_minute": 18.5,
+   "median_seconds": 3.2,
+   "p95_seconds": 3.6
+  },
+  {
+   "endpoint": "/rag",
+   "concurrency": 4,
+   "requests": 8,
+   "ok": 8,
+   "errors": [],
+   "wall_seconds": 11.7,
+   "calls_per_minute": 41.1,
+   "median_seconds": 5.0,
+   "p95_seconds": 6.7
+  },
+  {
+   "endpoint": "/agent",
+   "concurrency": 1,
+   "requests": 8,
+   "ok": 8,
+   "errors": [],
+   "wall_seconds": 106.0,
+   "calls_per_minute": 4.5,
+   "median_seconds": 12.9,
+   "p95_seconds": 15.8,
+   "mean_tokens": 3290,
+   "tokens_per_second": 248.2
+  },
+  {
+   "endpoint": "/agent",
+   "concurrency": 4,
+   "requests": 8,
+   "ok": 8,
+   "errors": [],
+   "wall_seconds": 44.2,
+   "calls_per_minute": 10.9,
+   "median_seconds": 20.8,
+   "p95_seconds": 23.0,
+   "mean_tokens": 3296,
+   "tokens_per_second": 167.8
+  }
+ ]
+}
