@@ -1,0 +1,111 @@
+{
+ "config": "recursive-1000+title",
+ "lambda": 0.7,
+ "model": "Qwen/Qwen3-4B",
+ "judge": "Qwen/Qwen3-4B",
+ "min_score": 0.9938508570194244,
+ "variants": {
+  "hybrid": {
+   "context_hit": 0.6333333333333333,
+   "context_hit_ci95": [
+    0.5166666666666667,
+    0.75
+   ],
+   "correct": 0.7666666666666667,
+   "correct_ci95": [
+    0.65,
+    0.8666666666666667
+   ],
+   "faithful": 0.8,
+   "faithful_ci95": [
+    0.7,
+    0.9
+   ],
+   "citations_valid": 1.0,
+   "citations_valid_ci95": [
+    1.0,
+    1.0
+   ],
+   "cites_evidence": 0.5666666666666667,
+   "cites_evidence_ci95": [
+    0.45,
+    0.7
+   ],
+   "false_abstention": 0.03333333333333333,
+   "false_abstention_ci95": [
+    0.0,
+    0.08333333333333333
+   ],
+   "faithful_when_answered": 0.8275862068965517,
+   "abstained_unanswerable": 0.8
+  },
+  "rerank": {
+   "context_hit": 0.6666666666666666,
+   "context_hit_ci95": [
+    0.55,
+    0.7833333333333333
+   ],
+   "correct": 0.8333333333333334,
+   "correct_ci95": [
+    0.7333333333333333,
+    0.917083333333331
+   ],
+   "faithful": 0.8833333333333333,
+   "faithful_ci95": [
+    0.8,
+    0.95
+   ],
+   "citations_valid": 1.0,
+   "citations_valid_ci95": [
+    1.0,
+    1.0
+   ],
+   "cites_evidence": 0.6,
+   "cites_evidence_ci95": [
+    0.48333333333333334,
+    0.7170833333333311
+   ],
+   "false_abstention": 0.016666666666666666,
+   "false_abstention_ci95": [
+    0.0,
+    0.05
+   ],
+   "faithful_when_answered": 0.8983050847457628,
+   "abstained_unanswerable": 0.8
+  },
+  "full": {
+   "context_hit": 0.6666666666666666,
+   "context_hit_ci95": [
+    0.55,
+    0.7833333333333333
+   ],
+   "correct": 0.7833333333333333,
+   "correct_ci95": [
+    0.6666666666666666,
+    0.8833333333333333
+   ],
+   "faithful": 0.85,
+   "faithful_ci95": [
+    0.75,
+    0.9333333333333333
+   ],
+   "citations_valid": 1.0,
+   "citations_valid_ci95": [
+    1.0,
+    1.0
+   ],
+   "cites_evidence": 0.5666666666666667,
+   "cites_evidence_ci95": [
+    0.43333333333333335,
+    0.6837499999999977
+   ],
+   "false_abstention": 0.06666666666666667,
+   "false_abstention_ci95": [
+    0.016666666666666666,
+    0.13333333333333333
+   ],
+   "faithful_when_answered": 0.9107142857142857,
+   "abstained_unanswerable": 0.9
+  }
+ }
+}
